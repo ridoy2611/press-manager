@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="dark">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -9,7 +9,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Hind Siliguri', sans-serif; background-color: #09090b; color: #f4f4f5; -webkit-tap-highlight-color: transparent; }
+    body {font-family:-apple-system,BlinkMacSystemFont,'Hind Siliguri',sans-serif;background:#f5f5f7;color:#1d1d1f;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.brand-font{font-family:-apple-system,BlinkMacSystemFont,'Hind Siliguri',sans-serif}
+.gold-gradient{background:#0071e3!important;color:white!important}.gold-text,.silver-text{background:none;-webkit-text-fill-color:currentColor;color:inherit}
+.luxury-card{background:#fff;border:1px solid #e5e5ea;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.gold-input{background:#fff;border:1px solid #d2d2d7;color:#1d1d1f;font-size:14px}.gold-input:focus{outline:none;border-color:#0071e3;box-shadow:0 0 0 3px rgba(0,113,227,.12)}
+.apple-muted{color:#86868b}body.dark-mode{background:#09090b;color:#f4f4f5}
+body.dark-mode .luxury-card{background:#171719;border-color:#303036;box-shadow:0 5px 18px rgba(0,0,0,.25)}
+body.dark-mode .gold-input{background:#171719;border-color:#3a3a40;color:#f4f4f5}
+body.dark-mode header,body.dark-mode nav{background:rgba(15,15,17,.96)!important;border-color:#303036!important}
+body.dark-mode .bg-zinc-950{background:#09090b!important}body.dark-mode .bg-zinc-900{background:#18181b!important}body.dark-mode .bg-zinc-800{background:#27272a!important}
+body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!important}body.dark-mode .text-zinc-300{color:#d4d4d8!important}body.dark-mode .text-zinc-400{color:#a1a1aa!important}body.dark-mode .border-zinc-800{border-color:#303036!important}
     .brand-font { font-family: 'Cinzel', 'Hind Siliguri', sans-serif; }
     .gold-gradient { background: linear-gradient(135deg, #f6e27a 0%, #d4af37 45%, #aa771c 100%); }
     .gold-text { background: linear-gradient(135deg, #fff3b0 0%, #d4af37 50%, #b8860b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
@@ -26,33 +36,210 @@
       #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
       #invoicePrintArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; }
     }
+  
+    /* Clean Apple-inspired light interface with a restrained dark mode */
+    body:not(.dark-mode) { background:#f5f5f7 !important; color:#1d1d1f !important; }
+    body:not(.dark-mode) header, body:not(.dark-mode) nav { background:rgba(255,255,255,.94) !important; color:#1d1d1f !important; border-color:#e5e5ea !important; }
+    body:not(.dark-mode) .bg-zinc-950, body:not(.dark-mode) .bg-zinc-900, body:not(.dark-mode) .bg-zinc-800 { background:#fff !important; }
+    body:not(.dark-mode) .text-zinc-100, body:not(.dark-mode) .text-zinc-200, body:not(.dark-mode) .text-zinc-300 { color:#1d1d1f !important; }
+    body:not(.dark-mode) .text-zinc-400, body:not(.dark-mode) .text-zinc-500 { color:#6e6e73 !important; }
+    body:not(.dark-mode) .border-zinc-800, body:not(.dark-mode) .border-zinc-700 { border-color:#e5e5ea !important; }
+    body:not(.dark-mode) .luxury-card { background:#fff !important; border:1px solid #e5e5ea !important; box-shadow:0 2px 10px rgba(0,0,0,.04) !important; }
+    body:not(.dark-mode) .gold-input { background:#fff !important; color:#1d1d1f !important; border:1px solid #d2d2d7 !important; }
+    body:not(.dark-mode) .gold-gradient { background:#0071e3 !important; color:#fff !important; }
+    body.dark-mode { background:#09090b !important; color:#f4f4f5 !important; }
+    body.dark-mode .luxury-card { background:#171719 !important; border-color:#303036 !important; }
+    body.dark-mode .gold-input { background:#171719 !important; border-color:#3a3a40 !important; color:#f4f4f5 !important; }
+    body.dark-mode .bg-zinc-950 { background:#09090b !important; }
+    body.dark-mode .bg-zinc-900 { background:#18181b !important; }
+    body.dark-mode .bg-zinc-800 { background:#27272a !important; }
+    body.dark-mode .text-zinc-100, body.dark-mode .text-zinc-200 { color:#f4f4f5 !important; }
+    body.dark-mode .text-zinc-300 { color:#d4d4d8 !important; }
+    body.dark-mode .text-zinc-400 { color:#a1a1aa !important; }
+    body.dark-mode .border-zinc-800 { border-color:#303036 !important; }
+  /* Apple iPhone-inspired product-page visual system */
+    :root{--apple-blue:#0071e3;--apple-ink:#1d1d1f;--apple-muted:#6e6e73;--apple-line:#d2d2d7;--apple-surface:#fff;--apple-bg:#f5f5f7}
+    html{scroll-behavior:smooth}
+    body:not(.dark-mode){background:var(--apple-bg)!important;color:var(--apple-ink)!important;font-family:-apple-system,BlinkMacSystemFont,'Hind Siliguri',sans-serif!important}
+    body:not(.dark-mode) header{background:rgba(255,255,255,.82)!important;color:var(--apple-ink)!important;border-bottom:1px solid rgba(0,0,0,.09)!important;box-shadow:0 1px 12px rgba(0,0,0,.035)!important;backdrop-filter:saturate(180%) blur(22px)!important}
+    body:not(.dark-mode) #appMainContainer{background:var(--apple-bg)}
+    #pressWorkspace,#personalWorkspace{max-width:1180px!important;padding:30px 24px 48px!important}
+    .apple-page-intro{padding:34px 8px 30px;text-align:center}
+    .apple-page-intro .eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--apple-muted);margin-bottom:9px}
+    .apple-page-intro h2{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.045em;font-weight:700;color:var(--apple-ink)}
+    .apple-page-intro p{font-size:16px;color:var(--apple-muted);margin-top:10px}
+    .luxury-card{border-radius:22px!important;box-shadow:0 4px 22px rgba(0,0,0,.045)!important;border:1px solid rgba(0,0,0,.075)!important;background:#fff!important}
+    .tab-btn,.sub-btn,.nsub-btn,.smode-btn,.pmode-btn{border-radius:999px!important;transition:all .18s ease!important;font-weight:600!important}
+    body:not(.dark-mode) .tab-btn:not(.gold-gradient),body:not(.dark-mode) .sub-btn:not(.gold-gradient),body:not(.dark-mode) .nsub-btn:not(.gold-gradient),body:not(.dark-mode) .smode-btn:not(.gold-gradient),body:not(.dark-mode) .pmode-btn:not(.gold-gradient){color:#424245!important}
+    body:not(.dark-mode) .gold-gradient{background:var(--apple-blue)!important;color:#fff!important;border:1px solid var(--apple-blue)!important;box-shadow:0 2px 6px rgba(0,113,227,.16)!important}
+    body:not(.dark-mode) button{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+    body:not(.dark-mode) button:hover{filter:brightness(.97)}
+    .gold-input{border-radius:12px!important;min-height:42px}
+    body:not(.dark-mode) .gold-input{background:#fff!important;color:var(--apple-ink)!important;border:1px solid var(--apple-line)!important}
+    body:not(.dark-mode) .gold-input:focus{border-color:var(--apple-blue)!important;box-shadow:0 0 0 4px rgba(0,113,227,.12)!important}
+    body:not(.dark-mode) .bg-zinc-950,body:not(.dark-mode) .bg-zinc-900,body:not(.dark-mode) .bg-zinc-800{background:#fff!important}
+    body:not(.dark-mode) .text-amber-400,body:not(.dark-mode) .text-amber-300{color:#0071e3!important}
+    body:not(.dark-mode) .border-amber-500\/30,body:not(.dark-mode) .border-amber-500\/40,body:not(.dark-mode) .border-amber-500\/20{border-color:#e5e5ea!important}
+    body:not(.dark-mode) .bg-amber-500\/20{background:#eef6ff!important}
+    body:not(.dark-mode) table thead{background:#f5f5f7!important;color:#424245!important}
+    body:not(.dark-mode) table tbody{background:#fff!important}
+    body:not(.dark-mode) table th{font-weight:600!important}
+    body:not(.dark-mode) nav{background:rgba(255,255,255,.94)!important;border-top:1px solid #e5e5ea!important;backdrop-filter:blur(20px)!important}
+    body:not(.dark-mode) #authGateOverlay{background:#f5f5f7!important}
+    body:not(.dark-mode) #authGateOverlay>div{border:1px solid #e5e5ea!important;background:#fff!important;box-shadow:0 18px 60px rgba(0,0,0,.08)!important}
+    body:not(.dark-mode) #authGateOverlay>div>div:first-child{background:#fff!important;border-color:#e5e5ea!important}
+    body:not(.dark-mode) #authGateOverlay .bg-black{background:#f5f5f7!important}
+    body:not(.dark-mode) #authGateOverlay .text-amber-400,body:not(.dark-mode) #authGateOverlay .text-amber-400\/80{color:#0071e3!important}
+    body:not(.dark-mode) #customModalOverlay>div{background:#fff!important;border:1px solid #e5e5ea!important;box-shadow:0 20px 60px rgba(0,0,0,.18)!important}
+    body:not(.dark-mode) #customModalOverlay>div>div:first-child{background:#f5f5f7!important;color:#1d1d1f!important}
+    body.dark-mode{background:#101012!important;color:#f5f5f7!important}
+    body.dark-mode header,body.dark-mode nav{background:rgba(22,22,24,.88)!important;backdrop-filter:blur(22px)!important;border-color:#303034!important}
+    body.dark-mode .apple-page-intro h2{color:#f5f5f7}
+    body.dark-mode .apple-page-intro .eyebrow,body.dark-mode .apple-page-intro p{color:#a1a1a6}
+    body.dark-mode .luxury-card{background:#1c1c1e!important;border-color:#38383a!important;box-shadow:0 6px 24px rgba(0,0,0,.2)!important}
+    body.dark-mode .gold-gradient{background:#0a84ff!important;color:#fff!important}
+    body.dark-mode .gold-input{background:#242426!important;border-color:#48484a!important;color:#f5f5f7!important}
+    body.dark-mode .tab-btn:not(.gold-gradient),body.dark-mode .sub-btn:not(.gold-gradient),body.dark-mode .nsub-btn:not(.gold-gradient),body.dark-mode .smode-btn:not(.gold-gradient),body.dark-mode .pmode-btn:not(.gold-gradient){color:#e5e5e7!important}
+    body.dark-mode table thead{background:#2c2c2e!important;color:#f5f5f7!important}
+    body.dark-mode table tbody{background:#1c1c1e!important}
+    body.dark-mode #authGateOverlay{background:#101012!important}
+    body.dark-mode #authGateOverlay>div,body.dark-mode #customModalOverlay>div{background:#1c1c1e!important;border-color:#38383a!important}
+    @media(max-width:767px){#pressWorkspace,#personalWorkspace{padding:18px 12px 36px!important}.apple-page-intro{padding:24px 4px 22px}.apple-page-intro p{font-size:14px}.luxury-card{border-radius:18px!important}}
+
+    /* Final light-mode contrast and component normalization */
+    body:not(.dark-mode){color:#1d1d1f!important;background:#f5f5f7!important}
+    body:not(.dark-mode) #pressWorkspace,body:not(.dark-mode) #personalWorkspace{color:#1d1d1f!important}
+    body:not(.dark-mode) .luxury-card,
+    body:not(.dark-mode) .tab-section>.luxury-card,
+    body:not(.dark-mode) #section-offset .luxury-card,
+    body:not(.dark-mode) #section-vendor .luxury-card{background:#fff!important;color:#1d1d1f!important;border:1px solid #e5e5ea!important}
+    body:not(.dark-mode) .text-white{color:#fff!important}
+    body:not(.dark-mode) .text-black{color:#fff!important}
+    body:not(.dark-mode) .text-zinc-100,body:not(.dark-mode) .text-zinc-200,
+    body:not(.dark-mode) .text-zinc-300,body:not(.dark-mode) .text-neutral-700{color:#1d1d1f!important}
+    body:not(.dark-mode) .text-zinc-400,body:not(.dark-mode) .text-zinc-500,
+    body:not(.dark-mode) .text-gray-500,body:not(.dark-mode) .text-neutral-500{color:#6e6e73!important}
+    body:not(.dark-mode) .text-amber-400,body:not(.dark-mode) .text-amber-300{color:#0066cc!important}
+    body:not(.dark-mode) .text-emerald-300,body:not(.dark-mode) .text-emerald-400{color:#087443!important}
+    body:not(.dark-mode) .text-rose-400{color:#c62828!important}
+    body:not(.dark-mode) .bg-zinc-950,body:not(.dark-mode) .bg-zinc-900,
+    body:not(.dark-mode) .bg-zinc-800,body:not(.dark-mode) .bg-black{background:#fff!important}
+    body:not(.dark-mode) .bg-gradient-to-b,body:not(.dark-mode) .bg-gradient-to-br{background:#f5f5f7!important}
+    body:not(.dark-mode) .border-zinc-800,body:not(.dark-mode) .border-zinc-700,
+    body:not(.dark-mode) .border-amber-500\/20,body:not(.dark-mode) .border-amber-500\/30,
+    body:not(.dark-mode) .border-amber-500\/40{border-color:#e5e5ea!important}
+    body:not(.dark-mode) .gold-input,body:not(.dark-mode) input:not([type=checkbox]):not([type=radio]),
+    body:not(.dark-mode) textarea,body:not(.dark-mode) select{background:#fff!important;color:#1d1d1f!important;border:1px solid #d2d2d7!important;box-shadow:none}
+    body:not(.dark-mode) input::placeholder,body:not(.dark-mode) textarea::placeholder{color:#86868b!important;opacity:1}
+    body:not(.dark-mode) input:focus,body:not(.dark-mode) textarea:focus,body:not(.dark-mode) select:focus{outline:none!important;border-color:#0071e3!important;box-shadow:0 0 0 3px rgba(0,113,227,.13)!important}
+    body:not(.dark-mode) table{color:#1d1d1f!important;border-color:#e5e5ea!important}
+    body:not(.dark-mode) table thead,body:not(.dark-mode) table thead tr{background:#f5f5f7!important;color:#424245!important}
+    body:not(.dark-mode) table thead th{background:#f5f5f7!important;color:#424245!important;border-color:#e5e5ea!important;font-weight:700!important}
+    body:not(.dark-mode) table tbody,body:not(.dark-mode) table tbody tr{background:#fff!important;color:#1d1d1f!important}
+    body:not(.dark-mode) table tbody td{color:#1d1d1f!important;border-color:#e5e5ea!important}
+    body:not(.dark-mode) table tbody tr:nth-child(even){background:#fafafa!important}
+    body:not(.dark-mode) .divide-y>*+*{border-color:#e5e5ea!important}
+    body:not(.dark-mode) .tab-btn:not(.gold-gradient),body:not(.dark-mode) .sub-btn:not(.gold-gradient),
+    body:not(.dark-mode) .nsub-btn:not(.gold-gradient),body:not(.dark-mode) .smode-btn:not(.gold-gradient),
+    body:not(.dark-mode) .pmode-btn:not(.gold-gradient){background:#f5f5f7!important;color:#424245!important;border:1px solid transparent!important}
+    body:not(.dark-mode) .tab-btn.gold-gradient,body:not(.dark-mode) .sub-btn.gold-gradient,
+    body:not(.dark-mode) .nsub-btn.gold-gradient,body:not(.dark-mode) .smode-btn.gold-gradient,
+    body:not(.dark-mode) .pmode-btn.gold-gradient{background:#0071e3!important;color:#fff!important;border-color:#0071e3!important}
+    body:not(.dark-mode) button.gold-gradient{background:#0071e3!important;color:#fff!important}
+    body:not(.dark-mode) button:not(.gold-gradient):not(.bg-rose-600):not(.bg-rose-500){color:inherit}
+    body:not(.dark-mode) #themeToggleBtn{background:#f5f5f7!important;color:#1d1d1f!important;border:1px solid #d2d2d7!important}
+    body:not(.dark-mode) #workspaceToggleBtn{background:#0071e3!important;color:#fff!important}
+    body:not(.dark-mode) #syncStatusBadge{background:#e8f7ef!important;color:#087443!important;border-color:#b7e4c7!important}
+    body:not(.dark-mode) #invoiceModalOverlay .bg-zinc-950{background:#111827!important}
+    body:not(.dark-mode) #invoiceModalOverlay .text-white{color:#fff!important}
+    body:not(.dark-mode) .apple-page-intro h2{color:#1d1d1f!important}
+    body:not(.dark-mode) .apple-page-intro p,body:not(.dark-mode) .apple-page-intro .eyebrow{color:#6e6e73!important}
+    body:not(.dark-mode) .luxury-card .bg-zinc-900,body:not(.dark-mode) .luxury-card .bg-zinc-800{background:#f5f5f7!important}
+    body:not(.dark-mode) .luxury-card .text-amber-400,body:not(.dark-mode) .luxury-card .text-amber-300{color:#0066cc!important}
+    body:not(.dark-mode) .luxury-card .text-zinc-400{color:#6e6e73!important}
+    body:not(.dark-mode) .luxury-card .text-zinc-200,body:not(.dark-mode) .luxury-card .text-zinc-300{color:#1d1d1f!important}
+    body:not(.dark-mode) .luxury-card .bg-amber-500\/20{background:#eef6ff!important}
+    body:not(.dark-mode) .luxury-card .border-amber-500\/20,body:not(.dark-mode) .luxury-card .border-amber-500\/30{border-color:#e5e5ea!important}
+    body:not(.dark-mode) #authGateOverlay .text-white{color:#1d1d1f!important}
+    body:not(.dark-mode) #authGateOverlay .bg-zinc-900,body:not(.dark-mode) #authGateOverlay .bg-black{background:#fff!important}
+    body:not(.dark-mode) #authGateOverlay .gold-gradient{color:#fff!important}
+    body:not(.dark-mode) .tab-btn:hover,body:not(.dark-mode) .sub-btn:hover{background:#eaf3ff!important}
+    body:not(.dark-mode) .gold-gradient:hover{background:#0066cc!important}
+    body:not(.dark-mode) .luxury-card{border-radius:20px!important}
+    body:not(.dark-mode) .gold-input{border-radius:11px!important;min-height:42px}
+    body:not(.dark-mode) button{border-radius:12px;transition:all .18s ease}
+    body:not(.dark-mode) .tab-btn,body:not(.dark-mode) .sub-btn{border-radius:999px!important}
+
+
+    /* Refined, high-contrast login and numeric PIN keypad */
+    #authGateOverlay{background:radial-gradient(ellipse at 50% 0%,#eaf3ff 0%,#f5f5f7 48%,#ececf0 100%)!important}
+    .login-shell{background:#fff;border:1px solid #e2e5eb;border-radius:26px;box-shadow:0 24px 80px rgba(25,45,75,.13)}
+    .login-brand-panel{text-align:center;padding:34px 28px 25px;background:linear-gradient(180deg,#fff 0%,#f8fbff 100%);border-bottom:1px solid #e8ebf0}
+    .login-logo-mark{width:76px;height:76px;margin:0 auto 16px;border-radius:23px;background:linear-gradient(145deg,#101114,#30343b);box-shadow:0 8px 20px rgba(20,30,45,.18),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;gap:1px;color:#fff;font-family:Georgia,serif;font-size:30px;font-weight:700;letter-spacing:-4px;border:2px solid #d8b84d;transform:rotate(-3deg)}
+    .login-logo-mark span:last-child{color:#f1cf5a}
+    .login-brand-name{font-family:Georgia,'Times New Roman',serif;font-size:29px;font-weight:800;letter-spacing:2px;color:#20232a;line-height:1.1}
+    .login-brand-name span{color:#b18a22}
+    .login-brand-sub{margin-top:8px;color:#34445b;font-size:10px;font-weight:800;letter-spacing:3px}
+    .login-brand-caption{margin-top:5px;color:#7a8493;font-size:9px;font-weight:700;letter-spacing:2px}
+    .login-welcome{margin-top:23px;color:#20232a;font-size:19px;font-weight:700}
+    .login-instruction{margin-top:5px;color:#626b78;font-size:13px}
+    .login-form{padding:25px 30px 27px;display:grid;gap:16px}
+    .login-status{text-align:center;color:#1769bd;font-size:12px;font-weight:700;min-height:16px}
+    .login-field label{display:block;color:#343b46;font-size:13px;font-weight:700;margin-bottom:7px}
+    .login-field input{width:100%;height:49px;border:1px solid #cbd1da;border-radius:13px;background:#fff;color:#20232a;padding:0 15px;font-size:14px;outline:none;transition:border .18s,box-shadow .18s}
+    .login-field input::placeholder{color:#9299a4}
+    .login-field input:focus{border-color:#0878df;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
+    .login-submit{height:51px;border:0;border-radius:14px;background:linear-gradient(180deg,#1685ed,#0068cf);color:white;font-size:15px;font-weight:800;box-shadow:0 7px 16px rgba(0,105,210,.2);transition:transform .15s,filter .15s}
+    .login-submit:hover{filter:brightness(1.04);transform:translateY(-1px)}
+    .login-submit:disabled{opacity:.65;cursor:wait;transform:none}
+    .login-submit span{font-size:20px;margin-left:6px;vertical-align:-1px}
+    .login-error{padding:10px 12px;background:#fff0f0;border:1px solid #ffcaca;border-radius:11px;color:#b42318;font-size:12px;font-weight:700}
+    .login-security-note{text-align:center;color:#78818d;font-size:11px;margin-top:-2px}
+    .login-security-note span{margin-right:4px}
+    .pin-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+    .pin-keypad button{height:49px;border:1px solid #dfe3e9;border-radius:12px;background:#f7f9fc;color:#20242b;font-size:18px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.035);transition:background .12s,border .12s,transform .12s}
+    .pin-keypad button:active{background:#e7f2ff;border-color:#80b9f0;transform:scale(.97)}
+    .pin-keypad .pin-key-action{font-size:12px;color:#1769bd;background:#eef6ff}
+    #modalNumberInput{text-align:center;letter-spacing:8px;font-size:22px}
+    body.dark-mode #authGateOverlay{background:radial-gradient(ellipse at 50% 0%,#1b2a3d 0%,#101012 60%,#09090b 100%)!important}
+    body.dark-mode .login-shell{background:#1c1c1e;border-color:#38383a;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+    body.dark-mode .login-brand-panel{background:linear-gradient(180deg,#242426,#1c1c1e);border-color:#38383a}
+    body.dark-mode .login-brand-name,body.dark-mode .login-welcome{color:#f5f5f7}
+    body.dark-mode .login-brand-sub{color:#c4d8ef}body.dark-mode .login-brand-caption,body.dark-mode .login-instruction,body.dark-mode .login-security-note{color:#a1a1aa}
+    body.dark-mode .login-field label{color:#e5e5e7}
+    body.dark-mode .login-field input{background:#28282b;border-color:#48484a;color:#f5f5f7}
+    body.dark-mode .pin-keypad button{background:#2c2c2e;border-color:#48484a;color:#f5f5f7}
+    body.dark-mode .pin-keypad .pin-key-action{background:#142b43;color:#8fc6ff}
+    @media(max-width:480px){.login-shell{border-radius:22px}.login-brand-panel{padding:27px 20px 21px}.login-form{padding:21px 20px 23px}.login-logo-mark{width:68px;height:68px}.login-brand-name{font-size:26px}}
+
   </style>
 </head>
 <body class="pb-24 md:pb-12 selection:bg-amber-500 selection:text-black">
 
-  <!-- লগইন গেট -->
-  <div id="authGateOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#070709] p-4">
-    <div class="luxury-card rounded-2xl max-w-md w-full overflow-hidden animate-pop border border-amber-500/40">
-      <div class="p-6 text-center border-b border-amber-500/20 bg-gradient-to-b from-zinc-900 to-black">
-        <div class="w-16 h-16 rounded-full border-2 border-amber-400/80 flex items-center justify-center mx-auto mb-3 bg-black">
-          <span class="brand-font text-2xl font-extrabold"><span class="silver-text">R</span><span class="gold-text">S</span></span>
-        </div>
-        <h2 class="brand-font text-2xl font-extrabold tracking-widest"><span class="silver-text">RS</span> <span class="gold-text">VISUALS</span></h2>
-        <p class="text-[10px] tracking-[0.25em] text-amber-400/80 uppercase mt-0.5">Creative Design Studio</p>
-        <p class="text-xs text-zinc-400 mt-2">অনুমোদিত Gmail ও Password দিয়ে প্রবেশ করুন</p>
+  <!-- Refined RS VISUALS sign-in screen -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="login-shell w-full max-w-md overflow-hidden animate-pop">
+      <div class="login-brand-panel">
+        <div class="login-logo-mark" aria-label="RS VISUALS logo"><span>R</span><span>S</span></div>
+        <div class="login-brand-name">RS <span>VISUALS</span></div>
+        <div class="login-brand-sub">CREATIVE DESIGN STUDIO</div>
+        <div class="login-brand-caption">ERP &amp; ACCOUNTS MANAGEMENT</div>
+        <div class="login-welcome">আপনার কাজের জায়গায় স্বাগতম</div>
+        <p class="login-instruction">অনুমোদিত Gmail ও Password দিয়ে প্রবেশ করুন</p>
       </div>
-      <form id="loginForm" onsubmit="handleFirebaseLogin(event)" class="p-5 sm:p-6 space-y-4">
-        <div id="authLoadingNote" class="text-center text-xs text-amber-400 font-bold">⏳ সিকিউরিটি যাচাই হচ্ছে...</div>
-        <div>
-          <label class="text-xs font-bold text-amber-400/90">ইমেইল (Gmail) *</label>
-          <input type="email" id="loginEmailInput" required placeholder="example@gmail.com" class="w-full mt-1 p-3 rounded-xl gold-input" />
+      <form id="loginForm" onsubmit="handleFirebaseLogin(event)" class="login-form">
+        <div id="authLoadingNote" class="login-status">⏳ নিরাপদ সংযোগ যাচাই হচ্ছে...</div>
+        <div class="login-field">
+          <label for="loginEmailInput">ইমেইল (Gmail)</label>
+          <input type="email" id="loginEmailInput" required autocomplete="username" placeholder="example@gmail.com" />
         </div>
-        <div>
-          <label class="text-xs font-bold text-amber-400/90">পাসওয়ার্ড *</label>
-          <input type="password" id="loginPassInput" required placeholder="••••••••" class="w-full mt-1 p-3 rounded-xl gold-input" />
+        <div class="login-field">
+          <label for="loginPassInput">পাসওয়ার্ড</label>
+          <input type="password" id="loginPassInput" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন" />
         </div>
-        <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-400 bg-rose-950/60 border border-rose-500/30 p-2.5 rounded-lg"></p>
-        <button type="submit" id="loginSubmitBtn" class="w-full gold-gradient text-black py-3.5 rounded-xl font-bold text-sm">🔓 ড্যাশবোর্ডে প্রবেশ করুন</button>
+        <p id="loginErrorMsg" class="hidden login-error"></p>
+        <button type="submit" id="loginSubmitBtn" class="login-submit">লগইন করুন <span aria-hidden="true">→</span></button>
+        <div class="login-security-note"><span>🔒</span> আপনার তথ্য নিরাপদ সংযোগে যাচাই করা হয়</div>
       </form>
     </div>
   </div>
@@ -68,7 +255,13 @@
         <p id="modalMessage" class="text-sm text-zinc-300"></p>
         <div id="modalInputWrapper" class="hidden">
           <label id="modalInputLabel" class="text-xs font-bold text-amber-400">পরিমাণ</label>
-          <input type="number" id="modalNumberInput" class="w-full mt-1 p-3 rounded-xl text-lg font-bold gold-input" />
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="modalNumberInput" class="w-full mt-1 p-3 rounded-xl text-lg font-bold gold-input" />
+          <div id="pinKeypad" class="pin-keypad hidden" aria-label="PIN keypad">
+            <button type="button" onclick="pinKey('1')">1</button><button type="button" onclick="pinKey('2')">2</button><button type="button" onclick="pinKey('3')">3</button>
+            <button type="button" onclick="pinKey('4')">4</button><button type="button" onclick="pinKey('5')">5</button><button type="button" onclick="pinKey('6')">6</button>
+            <button type="button" onclick="pinKey('7')">7</button><button type="button" onclick="pinKey('8')">8</button><button type="button" onclick="pinKey('9')">9</button>
+            <button type="button" class="pin-key-action" onclick="pinKey('clear')">মুছুন</button><button type="button" onclick="pinKey('0')">0</button><button type="button" class="pin-key-action" onclick="pinKey('back')">⌫</button>
+          </div>
         </div>
         <div class="flex justify-end gap-2">
           <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300">বাতিল</button>
@@ -85,7 +278,7 @@
         <span id="pdfModalHeaderLabel" class="font-bold text-xs sm:text-sm text-amber-400">🧾 RS VISUALS — Document Preview</span>
         <div class="flex gap-1.5">
           <button onclick="downloadInvoicePDF()" class="gold-gradient text-black px-3 py-1.5 rounded-lg text-xs font-bold">⬇️ PDF ডাউনলোড</button>
-          <button onclick="window.print()" class="bg-zinc-800 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">🖨️ প্রিন্ট</button>
+          
           <button onclick="closeInvoiceModal()" class="bg-rose-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">✕</button>
         </div>
       </div>
@@ -111,7 +304,7 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="handleWorkspaceToggle()" id="workspaceToggleBtn" class="gold-gradient text-black px-3 py-1.5 rounded-full text-xs font-bold shadow-md">👤 ব্যক্তিগত</button>
+        <button onclick="toggleTheme()" id="themeToggleBtn" class="bg-white/10 text-current border border-current/15 px-2.5 py-1.5 rounded-full text-xs font-bold">🌙</button><button onclick="handleWorkspaceToggle()" id="workspaceToggleBtn" class="gold-gradient text-black px-3 py-1.5 rounded-full text-xs font-bold shadow-md">👤 ব্যক্তিগত</button>
         <button onclick="handleFirebaseLogout()" class="bg-zinc-900 text-rose-400 border border-rose-500/40 px-2.5 py-1.5 rounded-full text-xs font-bold">🚪</button>
       </div>
     </div>
@@ -120,10 +313,17 @@
   <!-- মেইন অ্যাপ -->
   <div id="appMainContainer" class="hidden">
     <div id="pressWorkspace" class="max-w-5xl mx-auto p-3 sm:p-4">
+      <div class="apple-page-intro">
+        <div class="eyebrow">RS VISUALS · WORKSPACE</div>
+        <h2>আপনার সব কাজ, এক জায়গায়।</h2>
+        <p>প্রিন্ট, ডিজাইন ও হিসাব পরিচালনা করুন সহজভাবে।</p>
+      </div>
+
 
       <!-- ডেস্কটপ ট্যাব -->
       <div class="hidden md:grid grid-cols-7 gap-1.5 luxury-card p-1.5 rounded-xl mb-5">
         <button onclick="switchTab('offset')" id="tab-offset" class="tab-btn gold-gradient text-black py-2.5 px-2 rounded-lg text-xs font-bold">🖨️ অফসেট ও মেমো</button>
+        <button onclick="switchTab('vendor')" id="tab-vendor" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">📦 ভেন্ডর</button>
         <button onclick="switchTab('digital')" id="tab-digital" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">📐 ডিজিটাল (Sq.Ft)</button>
         <button onclick="switchTab('due')" id="tab-due" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">📒 বকেয়া <span id="dueNavBadge" class="ml-1 bg-rose-600 text-white text-[10px] px-1.5 rounded-full hidden">০</span></button>
         <button onclick="switchTab('salary')" id="tab-salary" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">👷 বেতন ও বোনাস</button>
@@ -133,8 +333,9 @@
       </div>
 
       <!-- মোবাইল বটম নেভিগেশন -->
-      <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-lg border-t border-amber-500/30 px-1 py-1.5 flex justify-around items-center">
+      <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-lg border-t border-amber-500/30 px-1 py-1.5 flex justify-around items-center overflow-x-auto">
         <button onclick="switchTab('offset')" id="mtab-offset" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-amber-400 font-bold"><span class="text-base">🖨️</span><span class="text-[10px]">অফসেট</span></button>
+        <button onclick="switchTab('vendor')" id="mtab-vendor" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span>📦</span><span class="text-[10px]">ভেন্ডর</span></button>
         <button onclick="switchTab('digital')" id="mtab-digital" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span class="text-base">📐</span><span class="text-[10px]">ডিজিটাল</span></button>
         <button onclick="switchTab('due')" id="mtab-due" class="mtab-btn relative flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span class="text-base">📒</span><span class="text-[10px]">বকেয়া</span><span id="mDueNavBadge" class="absolute -top-0.5 right-0 bg-rose-600 text-white text-[9px] px-1 rounded-full hidden">০</span></button>
         <button onclick="switchTab('nasta')" id="mtab-nasta" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span class="text-base">☕</span><span class="text-[10px]">নাস্তা</span></button>
@@ -145,9 +346,9 @@
 
       <!-- ১. অফসেট সেকশন -->
       <div id="section-offset" class="tab-section space-y-4">
-        <div class="grid grid-cols-2 gap-2 luxury-card p-1.5 rounded-xl">
+        <div class="grid grid-cols-1 gap-2 luxury-card p-1.5 rounded-xl">
           <button onclick="switchOffsetSub('inhouse')" id="subtab-inhouse" class="sub-btn gold-gradient text-black py-2.5 rounded-lg text-xs font-bold">🏭 নিজস্ব প্রেস (মেমো টেবিল)</button>
-          <button onclick="switchOffsetSub('vendor')" id="subtab-vendor" class="sub-btn text-zinc-300 py-2.5 rounded-lg text-xs font-bold">🤝 ভেন্ডর প্রেস (মেমো টেবিল)</button>
+
         </div>
 
         <!-- নিজস্ব প্রেস -->
@@ -161,6 +362,7 @@
               <input type="text" id="inCustomer" placeholder="প্রতিষ্ঠান / কাস্টমারের নাম *" class="p-2.5 rounded-lg font-semibold gold-input" />
               <input type="tel" id="inPhone" placeholder="মোবাইল নম্বর" class="p-2.5 rounded-lg gold-input" />
               <input type="text" id="inAddress" placeholder="ঠিকানা" class="p-2.5 rounded-lg gold-input" />
+<select id="inCategory" class="p-2.5 rounded-lg font-semibold gold-input"><option>কার্ড</option><option>মেমো</option><option>রশিদ</option><option>ব্যানার</option><option>স্টিকার</option><option>অন্যান্য</option></select>
             </div>
 
             <div class="border border-amber-500/30 rounded-xl overflow-hidden">
@@ -191,6 +393,7 @@
             </details>
 
             <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] text-zinc-500 font-bold">ডেলিভারী চার্জ (৳)</label><input type="number" id="inDeliveryCharge" value="0" oninput="calcInhousePreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
               <div><label class="text-[11px] text-emerald-400 font-bold">নগদ জমা / Advance (৳)</label><input type="number" id="inCustomerPaid" value="0" oninput="calcInhousePreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
               <div id="inhousePreviewBox" class="bg-zinc-900 border border-amber-500/20 p-2.5 rounded-xl flex flex-col justify-center text-xs font-semibold"></div>
             </div>
@@ -243,6 +446,7 @@
               <div><label class="text-[11px] text-amber-400 font-bold">ভেন্ডর মোট বিল (৳)</label><input type="number" id="venBuyTotal" value="0" oninput="calcVendorPreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
               <div><label class="text-[11px] text-zinc-400 font-bold">ভেন্ডর পরিশোধ (৳)</label><input type="number" id="venBuyPaid" value="0" oninput="calcVendorPreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
               <div><label class="text-[11px] text-emerald-400 font-bold">কাস্টমার জমা (৳)</label><input type="number" id="venSellPaid" value="0" oninput="calcVendorPreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
+              <div><label class="text-[11px] text-sky-400 font-bold">ডেলিভারী চার্জ (৳)</label><input type="number" id="venDeliveryCharge" value="0" min="0" oninput="calcVendorPreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
             </div>
             <div id="vendorPreviewBox" class="bg-zinc-900 border border-amber-500/20 p-3 rounded-xl flex flex-wrap justify-between gap-2 text-xs sm:text-sm font-semibold"></div>
             <button id="venSaveBtn" onclick="saveVendorOrder()" class="w-full gold-gradient text-black py-3 rounded-xl font-bold text-sm">+ ভেন্ডর অর্ডার সেভ করুন</button>
@@ -267,6 +471,7 @@
             <input type="tel" id="digPhone" placeholder="মোবাইল নম্বর" class="p-2.5 rounded-lg gold-input" />
             <input type="text" id="digAddress" placeholder="ঠিকানা" class="p-2.5 rounded-lg gold-input" />
             <input type="text" id="digVendor" placeholder="ভেন্ডর প্রেসের নাম" class="p-2.5 rounded-lg gold-input" />
+<select id="digCategory" class="p-2.5 rounded-lg font-semibold gold-input"><option>কার্ড</option><option>মেমো</option><option>রশিদ</option><option>ব্যানার</option><option>স্টিকার</option><option>অন্যান্য</option></select>
           </div>
 
           <div class="border border-amber-500/30 rounded-xl overflow-hidden">
@@ -295,6 +500,7 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-[11px] text-zinc-500 font-bold">ডেলিভারী চার্জ (৳)</label><input type="number" id="digDeliveryCharge" value="0" oninput="calcDigitalPreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
             <div><label class="text-[11px] text-amber-400 font-bold">ভেন্ডরকে পরিশোধ (৳)</label><input type="number" id="digBuyPaid" value="0" oninput="calcDigitalPreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
             <div><label class="text-[11px] text-emerald-400 font-bold">কাস্টমার জমা / Advance (৳)</label><input type="number" id="digSellPaid" value="0" oninput="calcDigitalPreview()" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
           </div>
@@ -308,6 +514,14 @@
         </div>
       </div>
 
+      <div id="section-vendor" class="tab-section hidden space-y-4">
+        <div class="luxury-card p-4 rounded-2xl space-y-3"><h2 class="font-bold text-base">📦 ভেন্ডর হিসাব</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="vendorName" class="gold-input p-3 rounded-xl" placeholder="ভেন্ডরের নাম (ঐচ্ছিক)"/><input id="vendorDate" type="date" class="gold-input p-3 rounded-xl"/></div>
+          <div class="overflow-x-auto border border-zinc-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-zinc-100"><tr><th class="p-2">#</th><th class="p-2">পণ্যের নাম</th><th class="p-2">দাম</th><th class="p-2">পরিমাণ</th><th class="p-2">Sq.Ft</th><th class="p-2">মোট</th><th></th></tr></thead><tbody id="vendorProductRows"></tbody></table></div>
+          <div class="flex justify-between items-center"><button onclick="addVendorProductRow()" class="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">+ পণ্য যোগ করুন</button><b>মোট: ৳ <span id="vendorPurchaseTotal">0</span></b></div>
+          <div class="flex gap-2"><button id="vendorPurchaseSaveBtn" onclick="saveVendorPurchase()" class="flex-1 gold-gradient py-3 rounded-xl font-bold">ভেন্ডর হিসাব সেভ করুন</button><button id="vendorPurchaseCancelBtn" onclick="resetVendorPurchaseForm()" class="hidden px-4 py-3 rounded-xl bg-zinc-200 text-zinc-800 font-bold">বাতিল</button></div></div>
+        <div class="luxury-card p-4 rounded-2xl"><h3 class="font-bold mb-3">ভেন্ডর হিসাবের তালিকা</h3><div id="vendorPurchaseList" class="space-y-2"></div></div>
+      </div>
       <!-- ৩. বকেয়া লেজার -->
       <div id="section-due" class="tab-section hidden space-y-4">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -489,8 +703,9 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <div><label class="text-[11px] text-amber-400 font-bold">মোট খরচ / ভেন্ডর বিল (৳)</label><input type="number" id="persCost" value="0" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
+          <div><label class="text-[11px] text-amber-400 font-bold">মোট খরচ (৳)</label><input type="number" id="persCost" value="0" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
           <div><label class="text-[11px] text-emerald-400 font-bold">নগদ জমা / Advance (৳)</label><input type="number" id="persPaid" value="0" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
+          <div><label class="text-[11px] text-sky-400 font-bold">ডেলিভারী চার্জ (৳)</label><input type="number" id="persDeliveryCharge" value="0" min="0" class="w-full p-2.5 rounded-lg font-bold gold-input" /></div>
         </div>
         <button id="persSaveBtn" onclick="savePersonalOrder()" class="w-full gold-gradient text-black py-3 rounded-xl font-bold text-sm">+ ব্যক্তিগত অর্ডার সেভ করুন</button>
       </div>
@@ -543,6 +758,9 @@
 
   <script>
     const $ = id => document.getElementById(id);
+    function toggleTheme(){const dark=document.body.classList.toggle('dark-mode');localStorage.setItem('rs_theme',dark?'dark':'light');if($('themeToggleBtn'))$('themeToggleBtn').innerText=dark?'☀️':'🌙';}
+    (function(){const dark=localStorage.getItem('rs_theme')==='dark';document.body.classList.toggle('dark-mode',dark);if($('themeToggleBtn'))$('themeToggleBtn').innerText=dark?'☀️':'🌙';})();
+
     const getStore = (k, def = []) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
     const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const esc = s => String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
@@ -584,11 +802,24 @@
     function openCustomModal({ title, message, icon = '💰', showInput = false, inputType = 'number', inputLabel = 'পরিমাণ (৳)', defaultValue = '', onConfirm }) {
       $('modalTitle').innerText = title; $('modalMessage').innerHTML = message; $('modalIcon').innerText = icon;
       $('modalInputWrapper').classList.toggle('hidden', !showInput); $('modalInputLabel').innerText = inputLabel;
-      $('modalNumberInput').type = inputType; $('modalNumberInput').value = defaultValue;
+      const isPinPrompt = /পিন|pin/i.test(String(title || '') + ' ' + String(inputLabel || ''));
+      $('modalNumberInput').type = isPinPrompt ? 'password' : inputType;
+      $('modalNumberInput').inputMode = isPinPrompt ? 'numeric' : 'decimal';
+      $('modalNumberInput').maxLength = isPinPrompt ? 4 : 30;
+      $('modalNumberInput').value = defaultValue;
+      $('pinKeypad')?.classList.toggle('hidden', !isPinPrompt);
       modalCb = onConfirm; $('customModalOverlay').classList.replace('hidden', 'flex');
       if (showInput) setTimeout(() => $('modalNumberInput').focus(), 60);
     }
     function closeCustomModal() { $('customModalOverlay').classList.replace('flex', 'hidden'); modalCb = null; }
+    function pinKey(key) {
+      const field = $('modalNumberInput');
+      if (!field) return;
+      if (key === 'clear') field.value = '';
+      else if (key === 'back') field.value = field.value.slice(0, -1);
+      else if (/^\d$/.test(String(key)) && field.value.length < 4) field.value += String(key);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     $('modalConfirmBtn').onclick = () => modalCb && modalCb($('modalNumberInput').value);
 
     // Cash Memo / Invoice & Summary PDF ডাউনলোডার (স্বয়ংক্রিয় তারিখ ও সময়সহ)
@@ -598,6 +829,12 @@
       $('pdfModalHeaderLabel').innerText = '🧾 RS VISUALS — Cash Memo / Invoice';
       currentInvoiceFilename = `RS_Visuals_Memo_${(inv.customer || 'Client').replace(/\s+/g, '_')}_${inv.invNo}_${getTodayISO()}.pdf`;
       const items = (inv.items && inv.items.length) ? inv.items : [{ desc: inv.product || 'Printing Work', qty: inv.qtyOrSize || 1, rate: inv.bill, amount: inv.bill }];
+      // Invoice totals: bill is the saved customer total (including delivery where applicable).
+      const deliveryCharge = Math.max(0, Number(inv.delivery || 0));
+      const grandTotal = Math.max(0, Number(inv.bill || 0));
+      const itemSubtotal = Math.max(0, grandTotal - deliveryCharge);
+      const advancePaid = Math.max(0, Number(inv.paid || 0));
+      const dueAmount = Math.max(0, Number(inv.due ?? (grandTotal - advancePaid)));
       const minRows = Math.max(8, items.length);
       let rowsHtml = '';
       for (let i = 0; i < minRows; i++) {
@@ -641,7 +878,7 @@
             </div>
             <div class="flex items-center border border-zinc-400 rounded-md overflow-hidden">
               <span class="bg-zinc-950 text-white font-bold px-3 py-1.5 w-24 shrink-0">Address:</span>
-              <span class="px-3 py-1.5 text-zinc-800 flex-1">${inv.address || '—'}</span>
+              <span class="px-3 py-1.5 text-zinc-800 flex-1">${inv.address || '—'} | ক্যাটাগরি: ${inv.category || 'অন্যান্য'}</span>
             </div>
           </div>
           <div class="border border-amber-500 rounded-lg overflow-hidden">
@@ -657,13 +894,15 @@
               </thead>
               <tbody>
                 ${rowsHtml}
-                <tr class="border-t-2 border-amber-500 bg-amber-50/60 font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-amber-700">Total</td><td class="p-1.5 text-right text-zinc-950">৳ ${inv.bill}</td></tr>
-                <tr class="border-t border-amber-300 bg-white font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-emerald-700">Advance</td><td class="p-1.5 text-right text-emerald-700">৳ ${inv.paid}</td></tr>
-                <tr class="border-t border-amber-300 bg-rose-50/50 font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-rose-600">Due</td><td class="p-1.5 text-right text-rose-600">৳ ${inv.due}</td></tr>
+                <tr class="border-t border-amber-300 bg-white font-semibold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right">পণ্যের মোট</td><td class="p-1.5 text-right text-zinc-900">৳ ${itemSubtotal.toLocaleString('en-US')}</td></tr>
+                <tr class="border-t border-amber-300 bg-white font-semibold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right">ডেলিভারী চার্জ</td><td class="p-1.5 text-right">৳ ${deliveryCharge.toLocaleString('en-US')}</td></tr>
+                <tr class="border-t-2 border-amber-500 bg-amber-50/70 font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-amber-800">মোট</td><td class="p-1.5 text-right text-zinc-950">৳ ${grandTotal.toLocaleString('en-US')}</td></tr>
+                <tr class="border-t border-amber-300 bg-white font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-emerald-700">অগ্রিম</td><td class="p-1.5 text-right text-emerald-700">৳ ${advancePaid.toLocaleString('en-US')}</td></tr>
+                <tr class="border-t border-amber-300 bg-rose-50/50 font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-rose-600">বাকী</td><td class="p-1.5 text-right text-rose-600">৳ ${dueAmount.toLocaleString('en-US')}</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="pt-1 text-xs"><p class="border-b border-dotted border-zinc-500 pb-1 text-zinc-700"><b>Taka (In word):</b> ৳ ${inv.bill} মাত্র (${inv.due > 0 ? 'বকেয়া: ৳' + inv.due : 'সম্পূর্ণ পরিশোধিত'})</p></div>
+          <div class="pt-1 text-xs"><p class="border-b border-dotted border-zinc-500 pb-1 text-zinc-700"><b>Taka (In word):</b> ৳ ${grandTotal} মাত্র (${dueAmount > 0 ? 'বকেয়া: ৳' + dueAmount : 'সম্পূর্ণ পরিশোধিত'})</p></div>
           <div class="pt-6 flex justify-between items-end text-[11px] text-zinc-700">
             <div class="text-center"><div class="w-28 border-t border-zinc-600 mb-1"></div><p>Customer Signature</p></div>
             <div class="text-center"><div class="w-28 border-t border-zinc-600 mb-1"></div><p class="font-bold">Authorized Signature</p></div>
@@ -686,7 +925,7 @@
     }
 
     // মাল্টি-আইটেম মেমো রো ম্যানেজার
-    let memoRows = { in: [{ desc: '', qty: 1, rate: 0 }], ven: [{ desc: '', qty: 1, rate: 0 }], pers: [{ desc: '', qty: 1, rate: 0 }] };
+    let memoRows = { in: [{ desc: '', qty: 1, unit:'পিস', rate: 0 }], ven: [{ desc: '', qty: 1, unit:'পিস', rate: 0 }], pers: [{ desc: '', qty: 1, unit:'পিস', rate: 0 }] };
     let editingState = { in: null, ven: null, dig: null, pers: null, sal: null, nasta: null };
 
     function renderMemoRows(prefix) {
@@ -697,7 +936,7 @@
           <tr>
             <td class="p-1.5 text-center text-zinc-400 font-bold">${idx + 1}</td>
             <td class="p-1.5"><input type="text" value="${esc(r.desc)}" oninput="updateMemoRow('${prefix}', ${idx}, 'desc', this.value)" placeholder="পণ্যের নাম / বিবরণ" class="w-full p-1.5 rounded gold-input text-xs" /></td>
-            <td class="p-1.5"><input type="number" value="${r.qty}" oninput="updateMemoRow('${prefix}', ${idx}, 'qty', this.value)" class="w-full p-1.5 rounded gold-input text-xs text-center font-bold" /></td>
+            <td class="p-1.5"><div class="flex gap-1"><input type="number" value="${r.qty}" oninput="updateMemoRow('${prefix}', ${idx}, 'qty', this.value)" class="w-14 p-1 rounded gold-input text-xs text-center" /><select onchange="updateMemoRow('${prefix}', ${idx}, 'unit', this.value)" class="w-16 p-1 rounded gold-input text-[10px]"><option ${r.unit==='ইঞ্চি'?'selected':''}>ইঞ্চি</option><option ${r.unit==='ফুট'?'selected':''}>ফুট</option><option ${r.unit==='বই'?'selected':''}>বই</option><option ${r.unit==='পিস'||!r.unit?'selected':''}>পিস</option></select></div></td>
             <td class="p-1.5"><input type="number" value="${r.rate}" oninput="updateMemoRow('${prefix}', ${idx}, 'rate', this.value)" class="w-full p-1.5 rounded gold-input text-xs text-center font-bold" /></td>
             <td class="p-1.5 text-right font-bold text-amber-300" id="${prefix}RowAmt_${idx}">৳ ${amt}</td>
             <td class="p-1.5 text-center">${memoRows[prefix].length > 1 ? `<button type="button" onclick="removeMemoRow('${prefix}', ${idx})" class="text-rose-400 font-bold">✕</button>` : ''}</td>
@@ -705,10 +944,10 @@
       }).join('');
       updateMemoTotal(prefix);
     }
-    function addMemoRow(prefix) { memoRows[prefix].push({ desc: '', qty: 1, rate: 0 }); renderMemoRows(prefix); }
+    function addMemoRow(prefix) { memoRows[prefix].push({ desc: '', qty: 1, unit:'পিস', rate: 0 }); renderMemoRows(prefix); }
     function removeMemoRow(prefix, idx) { memoRows[prefix].splice(idx, 1); renderMemoRows(prefix); }
     function updateMemoRow(prefix, idx, field, val) {
-      memoRows[prefix][idx][field] = field === 'desc' ? val : Number(val || 0);
+      memoRows[prefix][idx][field] = (field === 'desc' || field === 'unit') ? val : Number(val || 0);
       const amt = Math.round((memoRows[prefix][idx].qty || 0) * (memoRows[prefix][idx].rate || 0));
       if ($(`${prefix}RowAmt_${idx}`)) $(`${prefix}RowAmt_${idx}`).innerText = '৳ ' + amt;
       updateMemoTotal(prefix);
@@ -760,6 +999,7 @@
       document.querySelectorAll('.mtab-btn').forEach(b => { b.classList.remove('text-amber-400', 'font-bold'); b.classList.add('text-zinc-400'); });
       if ($('mtab-' + tab)) { $('mtab-' + tab).classList.add('text-amber-400', 'font-bold'); $('mtab-' + tab).classList.remove('text-zinc-400'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'vendor') {renderVendorProductRows();renderVendorPurchaseList();}
       if (tab === 'due') renderDueLedger();
       if (tab === 'salary') renderStaffSalary();
       if (tab === 'nasta') renderAllNasta();
@@ -797,35 +1037,35 @@
     // ১.১ নিজস্ব প্রেস
     function calcInhousePreview() {
       const cost = COST_FIELDS.reduce((s, [id]) => s + Number($(id).value || 0), 0);
-      const bill = getMemoTotal('in'), paid = Number($('inCustomerPaid').value || 0);
+      const bill = getMemoTotal('in') + Number($('inDeliveryCharge')?.value || 0), paid = Number($('inCustomerPaid').value || 0);
       $('inhousePreviewBox').innerHTML = `<span>খরচ: ৳${cost} | বাকি: <b class="text-rose-400">৳${Math.max(0, bill - paid)}</b></span><span class="text-amber-400">লাভ: ৳${bill - cost}</span>`;
     }
     function resetMemoForm(prefix) {
-      editingState[prefix] = null; memoRows[prefix] = [{ desc: '', qty: 1, rate: 0 }]; renderMemoRows(prefix);
+      editingState[prefix] = null; memoRows[prefix] = [{ desc: '', qty: 1, unit:'পিস', rate: 0 }]; renderMemoRows(prefix);
       if (prefix === 'in') {
-        ['inCustomer', 'inPhone', 'inAddress'].forEach(id => $(id).value = ''); $('inCustomerPaid').value = 0; COST_FIELDS.forEach(([id]) => $(id).value = 0);
+        ['inCustomer', 'inPhone', 'inAddress'].forEach(id => $(id).value = ''); $('inCustomerPaid').value = 0; $('inDeliveryCharge').value=0; $('inCategory').value='কার্ড'; COST_FIELDS.forEach(([id]) => $(id).value = 0);
         $('inFormTitle').innerText = '🏭 নিজস্ব প্রেস — ক্যাশ মেমো ও অর্ডার এন্ট্রি'; $('inSaveBtn').innerText = '+ নিজস্ব প্রেস অর্ডার সেভ করুন'; $('inCancelEditBtn').classList.add('hidden'); calcInhousePreview();
       } else if (prefix === 'ven') {
-        ['venCustomer', 'venPhone', 'venAddress', 'venPressName'].forEach(id => $(id).value = ''); ['venBuyTotal', 'venBuyPaid', 'venSellPaid'].forEach(id => $(id).value = 0);
+        ['venCustomer', 'venPhone', 'venAddress', 'venPressName'].forEach(id => $(id).value = ''); ['venBuyTotal', 'venBuyPaid', 'venSellPaid', 'venDeliveryCharge'].forEach(id => $(id).value = 0);
         $('venFormTitle').innerText = '🤝 ভেন্ডর প্রেস — ক্যাশ মেমো ও অর্ডার এন্ট্রি'; $('venSaveBtn').innerText = '+ ভেন্ডর অর্ডার সেভ করুন'; $('venCancelEditBtn').classList.add('hidden'); calcVendorPreview();
       } else if (prefix === 'pers') {
-        ['persCustomer', 'persPhone', 'persAddress'].forEach(id => $(id).value = ''); ['persCost', 'persPaid'].forEach(id => $(id).value = 0);
+        ['persCustomer', 'persPhone', 'persAddress'].forEach(id => $(id).value = ''); ['persCost', 'persPaid', 'persDeliveryCharge'].forEach(id => $(id).value = 0);
         $('persFormTitle').innerText = '👤 RS VISUALS — ব্যক্তিগত ক্যাশ মেমো ও প্রজেক্ট'; $('persSaveBtn').innerText = '+ ব্যক্তিগত অর্ডার সেভ করুন'; $('persCancelEditBtn').classList.add('hidden');
       }
     }
     function saveInhouseOrder() {
       const customer = $('inCustomer').value.trim(), validItems = memoRows.in.filter(r => r.desc.trim());
       if (!customer || !validItems.length) return showToast('কাস্টমার ও পণ্যের বিবরণ দিন', 'error');
-      const items = validItems.map(r => ({ desc: r.desc.trim(), qty: r.qty || 1, rate: r.rate || 0, amount: Math.round((r.qty || 1) * (r.rate || 0)) }));
-      const bill = items.reduce((s, x) => s + x.amount, 0), cost = COST_FIELDS.reduce((s, [id]) => s + Number($(id).value || 0), 0);
+      const items = validItems.map(r => ({ desc: r.desc.trim(), qty: `${r.qty || 1} ${r.unit || 'পিস'}`, unit:r.unit||'পিস', rate: r.rate || 0, amount: Math.round((r.qty || 1) * (r.rate || 0)) }));
+      const bill = items.reduce((s, x) => s + x.amount, 0) + Number($('inDeliveryCharge').value||0), delivery=Number($('inDeliveryCharge').value||0), category=$('inCategory').value, cost = COST_FIELDS.reduce((s, [id]) => s + Number($(id).value || 0), 0);
       const costMap = {}; COST_FIELDS.forEach(([id]) => costMap[id] = Number($(id).value || 0));
       const breakdown = COST_FIELDS.map(([id, lbl]) => Number($(id).value) > 0 ? `${lbl}:${$(id).value}৳` : '').filter(Boolean).join(' | ') || 'খরচ ০';
       const paid = Number($('inCustomerPaid').value || 0), productSummary = items.map(x => `${x.desc} (${x.qty})`).join(', ');
       if (editingState.in) {
-        inhouseOrders = inhouseOrders.map(o => o.id === editingState.in ? { ...o, customer, phone: $('inPhone').value.trim(), address: $('inAddress').value.trim(), product: productSummary, items, costMap, breakdown, totalCost: cost, customerBill: bill, customerPaid: paid, customerDue: Math.max(0, bill - paid), profit: bill - cost } : o);
+        inhouseOrders = inhouseOrders.map(o => o.id === editingState.in ? { ...o, customer, phone: $('inPhone').value.trim(), address: $('inAddress').value.trim(), category, delivery, product: productSummary, items, costMap, breakdown, totalCost: cost, customerBill: bill, customerPaid: paid, customerDue: Math.max(0, bill - paid), profit: bill - cost } : o);
         showToast('অর্ডার আপডেট হয়েছে');
       } else {
-        inhouseOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('inPhone').value.trim(), address: $('inAddress').value.trim(), product: productSummary, items, costMap, breakdown, totalCost: cost, customerBill: bill, customerPaid: paid, customerDue: Math.max(0, bill - paid), profit: bill - cost, dateTime: getBangladeshDateTime() });
+        inhouseOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('inPhone').value.trim(), address: $('inAddress').value.trim(), category, delivery, product: productSummary, items, costMap, breakdown, totalCost: cost, customerBill: bill, customerPaid: paid, customerDue: Math.max(0, bill - paid), profit: bill - cost, dateTime: getBangladeshDateTime() });
         showToast('অর্ডার সেভ হয়েছে');
       }
       setStore('press_inhouse_orders', inhouseOrders); resetMemoForm('in'); renderInhouseOrders(); renderDueLedger();
@@ -833,9 +1073,9 @@
     function editInhouseOrder(id) {
       const o = inhouseOrders.find(x => x.id === id); if (!o) return;
       switchTab('offset'); switchOffsetSub('inhouse'); editingState.in = id;
-      $('inCustomer').value = o.customer || ''; $('inPhone').value = o.phone || ''; $('inAddress').value = o.address || ''; $('inCustomerPaid').value = o.customerPaid || 0;
+      $('inCustomer').value = o.customer || ''; $('inPhone').value = o.phone || ''; $('inAddress').value = o.address || ''; $('inCategory').value=o.category||'অন্যান্য'; $('inDeliveryCharge').value=o.delivery||0; $('inCustomerPaid').value = o.customerPaid || 0;
       COST_FIELDS.forEach(([cid]) => $(cid).value = (o.costMap && o.costMap[cid]) || 0);
-      memoRows.in = (o.items && o.items.length) ? o.items.map(x => ({ desc: x.desc, qty: x.qty, rate: x.rate })) : [{ desc: o.product, qty: 1, rate: o.customerBill }];
+      memoRows.in = (o.items && o.items.length) ? o.items.map(x => ({ desc: x.desc, qty: x.qty, unit:x.unit||'পিস', rate: x.rate })) : [{ desc: o.product, qty: 1, rate: o.customerBill }];
       renderMemoRows('in'); $('inFormTitle').innerText = '✏️ এডিট: ' + o.customer; $('inSaveBtn').innerText = '✓ আপডেট করুন'; $('inCancelEditBtn').classList.remove('hidden');
     }
     function renderInhouseOrders() {
@@ -846,7 +1086,7 @@
           <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.customerBill}</b> | বাকি: <b class="text-rose-400">৳${o.customerDue}</b></p><p class="text-amber-400 font-bold">লাভ: ৳${o.profit}</p></div>
             <button onclick="editInhouseOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
-            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, product: o.product, items: o.items, bill: o.customerBill, paid: o.customerPaid, due: o.customerDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
+            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, category:o.category, delivery:o.delivery, product: o.product, items: o.items, bill: o.customerBill, paid: o.customerPaid, due: o.customerDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
             <button onclick="deleteItem('press_inhouse_orders', ${o.id})" class="text-rose-400 font-bold px-1.5">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো অর্ডার নেই</p>';
@@ -854,20 +1094,20 @@
 
     // ১.২ ভেন্ডর প্রেস
     function calcVendorPreview() {
-      const bt = Number($('venBuyTotal').value || 0), bp = Number($('venBuyPaid').value || 0), st = getMemoTotal('ven'), sp = Number($('venSellPaid').value || 0);
+      const bt = Number($('venBuyTotal').value || 0), bp = Number($('venBuyPaid').value || 0), st = getMemoTotal('ven') + Number($('venDeliveryCharge')?.value || 0), sp = Number($('venSellPaid').value || 0);
       $('vendorPreviewBox').innerHTML = `<span>ভেন্ডর বাকি: ৳${Math.max(0, bt - bp)}</span><span>কাস্টমার বাকি: <b class="text-rose-400">৳${Math.max(0, st - sp)}</b></span><span class="text-amber-400">লাভ: ৳${st - bt}</span>`;
     }
     function saveVendorOrder() {
       const customer = $('venCustomer').value.trim(), validItems = memoRows.ven.filter(r => r.desc.trim());
       if (!customer || !validItems.length) return showToast('কাস্টমার ও পণ্যের বিবরণ দিন', 'error');
       const items = validItems.map(r => ({ desc: r.desc.trim(), qty: r.qty || 1, rate: r.rate || 0, amount: Math.round((r.qty || 1) * (r.rate || 0)) }));
-      const st = items.reduce((s, x) => s + x.amount, 0), bt = Number($('venBuyTotal').value || 0), bp = Number($('venBuyPaid').value || 0), sp = Number($('venSellPaid').value || 0);
+      const delivery = Math.max(0, Number($('venDeliveryCharge')?.value || 0)), st = items.reduce((s, x) => s + x.amount, 0) + delivery, bt = Number($('venBuyTotal').value || 0), bp = Number($('venBuyPaid').value || 0), sp = Number($('venSellPaid').value || 0);
       const productSummary = items.map(x => `${x.desc} (${x.qty})`).join(', ');
       if (editingState.ven) {
-        vendorPressOrders = vendorPressOrders.map(o => o.id === editingState.ven ? { ...o, customer, phone: $('venPhone').value.trim(), address: $('venAddress').value.trim(), pressName: $('venPressName').value.trim() || 'বাইরের প্রেস', product: productSummary, items, buyTotal: bt, buyPaid: bp, buyDue: Math.max(0, bt - bp), sellTotal: st, sellPaid: sp, sellDue: Math.max(0, st - sp), profit: st - bt } : o);
+        vendorPressOrders = vendorPressOrders.map(o => o.id === editingState.ven ? { ...o, customer, phone: $('venPhone').value.trim(), address: $('venAddress').value.trim(), pressName: $('venPressName').value.trim() || 'বাইরের প্রেস', product: productSummary, items, delivery, buyTotal: bt, buyPaid: bp, buyDue: Math.max(0, bt - bp), sellTotal: st, sellPaid: sp, sellDue: Math.max(0, st - sp), profit: st - bt } : o);
         showToast('ভেন্ডর অর্ডার আপডেট হয়েছে');
       } else {
-        vendorPressOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('venPhone').value.trim(), address: $('venAddress').value.trim(), pressName: $('venPressName').value.trim() || 'বাইরের প্রেস', product: productSummary, items, buyTotal: bt, buyPaid: bp, buyDue: Math.max(0, bt - bp), sellTotal: st, sellPaid: sp, sellDue: Math.max(0, st - sp), profit: st - bt, dateTime: getBangladeshDateTime() });
+        vendorPressOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('venPhone').value.trim(), address: $('venAddress').value.trim(), pressName: $('venPressName').value.trim() || 'বাইরের প্রেস', product: productSummary, items, delivery, buyTotal: bt, buyPaid: bp, buyDue: Math.max(0, bt - bp), sellTotal: st, sellPaid: sp, sellDue: Math.max(0, st - sp), profit: st - bt, dateTime: getBangladeshDateTime() });
         showToast('ভেন্ডর অর্ডার সেভ হয়েছে');
       }
       setStore('press_vendor_orders', vendorPressOrders); resetMemoForm('ven'); renderVendorOrders(); renderDueLedger();
@@ -876,8 +1116,8 @@
       const o = vendorPressOrders.find(x => x.id === id); if (!o) return;
       switchTab('offset'); switchOffsetSub('vendor'); editingState.ven = id;
       $('venCustomer').value = o.customer || ''; $('venPhone').value = o.phone || ''; $('venAddress').value = o.address || ''; $('venPressName').value = o.pressName || '';
-      $('venBuyTotal').value = o.buyTotal || 0; $('venBuyPaid').value = o.buyPaid || 0; $('venSellPaid').value = o.sellPaid || 0;
-      memoRows.ven = (o.items && o.items.length) ? o.items.map(x => ({ desc: x.desc, qty: x.qty, rate: x.rate })) : [{ desc: o.product, qty: 1, rate: o.sellTotal }];
+      $('venBuyTotal').value = o.buyTotal || 0; $('venBuyPaid').value = o.buyPaid || 0; $('venSellPaid').value = o.sellPaid || 0; $('venDeliveryCharge').value = o.delivery || 0;
+      memoRows.ven = (o.items && o.items.length) ? o.items.map(x => ({ desc: x.desc, qty: x.qty, unit:x.unit||'পিস', rate: x.rate })) : [{ desc: o.product, qty: 1, rate: o.sellTotal }];
       renderMemoRows('ven'); $('venFormTitle').innerText = '✏️ এডিট: ' + o.customer; $('venSaveBtn').innerText = '✓ আপডেট করুন'; $('venCancelEditBtn').classList.remove('hidden');
     }
     function renderVendorOrders() {
@@ -888,7 +1128,7 @@
           <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.sellTotal}</b> | বাকি: <b class="text-rose-400">৳${o.sellDue}</b></p><p class="text-amber-400 font-bold">লাভ: ৳${o.profit}</p></div>
             <button onclick="editVendorOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
-            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, product: o.product, items: o.items, bill: o.sellTotal, paid: o.sellPaid, due: o.sellDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
+            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, product: o.product, items: o.items, delivery:o.delivery || 0, bill: o.sellTotal, paid: o.sellPaid, due: o.sellDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
             <button onclick="deleteItem('press_vendor_orders', ${o.id})" class="text-rose-400 font-bold px-1.5">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো ভেন্ডর অর্ডার নেই</p>';
@@ -898,13 +1138,13 @@
     function calcDigitalPreview() {
       let vt = 0, ct = 0, totalSq = 0;
       digRows.forEach(r => { const sq = (r.w || 0) * (r.h || 0) * (r.pcs || 0); totalSq += sq; vt += Math.round(sq * (r.buyRate || 0)); ct += Math.round(sq * (r.sellRate || 0)); });
-      $('digAutoTotalDisplay').innerText = ct;
-      const vp = Number($('digBuyPaid').value || 0), cp = Number($('digSellPaid').value || 0);
+      const delivery=Number($('digDeliveryCharge')?.value||0); ct+=delivery;
+      $('digAutoTotalDisplay').innerText = ct; const vp = Number($('digBuyPaid').value || 0), cp = Number($('digSellPaid').value || 0);
       $('digitalPreviewBox').innerHTML = `<span>মোট: ${totalSq.toFixed(1)} Sq.Ft | ভেন্ডর বাকি: ৳${Math.max(0, vt - vp)}</span><span>কাস্টমার বাকি: <b class="text-rose-400">৳${Math.max(0, ct - cp)}</b> | <b class="text-amber-400">লাভ: ৳${ct - vt}</b></span>`;
     }
     function resetDigitalForm() {
       editingState.dig = null; digRows = [{ desc: '', w: 10, h: 3, pcs: 1, buyRate: 14, sellRate: 22 }]; renderDigitalRows();
-      ['digCustomer', 'digPhone', 'digAddress', 'digVendor'].forEach(id => $(id).value = ''); ['digBuyPaid', 'digSellPaid'].forEach(id => $(id).value = 0);
+      ['digCustomer', 'digPhone', 'digAddress', 'digVendor'].forEach(id => $(id).value = ''); ['digBuyPaid', 'digSellPaid'].forEach(id => $(id).value = 0); $('digDeliveryCharge').value=0; $('digCategory').value='ব্যানার';
       $('digFormTitle').innerText = '📐 ডিজিটাল সেকশন — মাল্টি-আইটেম ক্যাশ মেমো'; $('digSaveBtn').innerText = '+ ডিজিটাল অর্ডার সেভ করুন'; $('digCancelEditBtn').classList.add('hidden'); calcDigitalPreview();
     }
     function saveDigitalOrder() {
@@ -916,12 +1156,12 @@
         vt += buyAmt; ct += sellAmt;
         return { desc: `${r.desc.trim()} (${r.w}×${r.h}ft × ${r.pcs}pc)`, qty: `${sq} Sq.Ft`, rate: r.sellRate, amount: sellAmt, raw: r };
       });
-      const vp = Number($('digBuyPaid').value || 0), cp = Number($('digSellPaid').value || 0), productSummary = memoItems.map(x => x.desc).join(', ');
+      const delivery=Number($('digDeliveryCharge').value||0), category=$('digCategory').value; ct+=delivery; const vp = Number($('digBuyPaid').value || 0), cp = Number($('digSellPaid').value || 0), productSummary = memoItems.map(x => x.desc).join(', ');
       if (editingState.dig) {
-        digitalOrders = digitalOrders.map(o => o.id === editingState.dig ? { ...o, customer, phone: $('digPhone').value.trim(), address: $('digAddress').value.trim(), vendor: $('digVendor').value.trim() || 'ডিজিটাল ভেন্ডর', product: productSummary, items: memoItems, vendorTotal: vt, vendorPaid: vp, vendorDue: Math.max(0, vt - vp), customerTotal: ct, customerPaid: cp, customerDue: Math.max(0, ct - cp), profit: ct - vt } : o);
+        digitalOrders = digitalOrders.map(o => o.id === editingState.dig ? { ...o, customer, phone: $('digPhone').value.trim(), address: $('digAddress').value.trim(), category, delivery, vendor: $('digVendor').value.trim() || 'ডিজিটাল ভেন্ডর', product: productSummary, items: memoItems, vendorTotal: vt, vendorPaid: vp, vendorDue: Math.max(0, vt - vp), customerTotal: ct, customerPaid: cp, customerDue: Math.max(0, ct - cp), profit: ct - vt } : o);
         showToast('ডিজিটাল অর্ডার আপডেট হয়েছে');
       } else {
-        digitalOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('digPhone').value.trim(), address: $('digAddress').value.trim(), vendor: $('digVendor').value.trim() || 'ডিজিটাল ভেন্ডর', product: productSummary, items: memoItems, vendorTotal: vt, vendorPaid: vp, vendorDue: Math.max(0, vt - vp), customerTotal: ct, customerPaid: cp, customerDue: Math.max(0, ct - cp), profit: ct - vt, dateTime: getBangladeshDateTime() });
+        digitalOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('digPhone').value.trim(), address: $('digAddress').value.trim(), category, delivery, vendor: $('digVendor').value.trim() || 'ডিজিটাল ভেন্ডর', product: productSummary, items: memoItems, vendorTotal: vt, vendorPaid: vp, vendorDue: Math.max(0, vt - vp), customerTotal: ct, customerPaid: cp, customerDue: Math.max(0, ct - cp), profit: ct - vt, dateTime: getBangladeshDateTime() });
         showToast('ডিজিটাল অর্ডার সেভ হয়েছে');
       }
       setStore('press_digital_orders', digitalOrders); resetDigitalForm(); renderDigitalOrders(); renderDueLedger();
@@ -929,7 +1169,7 @@
     function editDigitalOrder(id) {
       const o = digitalOrders.find(x => x.id === id); if (!o) return;
       switchTab('digital'); editingState.dig = id;
-      $('digCustomer').value = o.customer || ''; $('digPhone').value = o.phone || ''; $('digAddress').value = o.address || ''; $('digVendor').value = o.vendor || ''; $('digBuyPaid').value = o.vendorPaid || 0; $('digSellPaid').value = o.customerPaid || 0;
+      $('digCustomer').value = o.customer || ''; $('digPhone').value = o.phone || ''; $('digAddress').value = o.address || ''; $('digCategory').value=o.category||'অন্যান্য'; $('digDeliveryCharge').value=o.delivery||0; $('digVendor').value = o.vendor || ''; $('digBuyPaid').value = o.vendorPaid || 0; $('digSellPaid').value = o.customerPaid || 0;
       digRows = (o.items && o.items[0]?.raw) ? o.items.map(x => ({ ...x.raw })) : [{ desc: o.product, w: 10, h: 3, pcs: 1, buyRate: 14, sellRate: 22 }];
       renderDigitalRows(); $('digFormTitle').innerText = '✏️ এডিট: ' + o.customer; $('digSaveBtn').innerText = '✓ আপডেট করুন'; $('digCancelEditBtn').classList.remove('hidden');
     }
@@ -941,7 +1181,7 @@
           <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.customerTotal}</b> | বাকি: <b class="text-rose-400">৳${o.customerDue}</b></p><p class="text-amber-400 font-bold">লাভ: ৳${o.profit}</p></div>
             <button onclick="editDigitalOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
-            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, product: o.product, items: o.items, bill: o.customerTotal, paid: o.customerPaid, due: o.customerDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
+            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, category:o.category, delivery:o.delivery, product: o.product, items: o.items, bill: o.customerTotal, paid: o.customerPaid, due: o.customerDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
             <button onclick="deleteItem('press_digital_orders', ${o.id})" class="text-rose-400 font-bold px-1.5">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো ডিজিটাল অর্ডার নেই</p>';
@@ -949,6 +1189,16 @@
 
     function deleteItem(key, id) { setStore(key, getStore(key).filter(x => x.id !== id)); window.reloadAppStateFromStorage(); showToast('তথ্য মুছে ফেলা হয়েছে', 'info'); }
 
+    let vendorProductRows=[{name:'',price:0,qty:1,sqFt:0}],vendorPurchases=getStore('press_vendor_purchases'),editingVendorPurchaseId=null;
+    function addVendorProductRow(){vendorProductRows.push({name:'',price:0,qty:1,sqFt:0});renderVendorProductRows();}
+    function vendorProductAmount(r){const measure=Number(r.sqFt||0)>0?Number(r.sqFt):Number(r.qty||0);return Math.round(Number(r.price||0)*measure);}
+    function renderVendorProductRows(){const el=$('vendorProductRows');if(!el)return;el.innerHTML=vendorProductRows.map((r,i)=>`<tr class="border-t border-zinc-200"><td class="p-1">${i+1}</td><td class="p-1"><input class="gold-input rounded p-2 w-full" value="${esc(r.name)}" placeholder="পণ্যের নাম" oninput="vendorProductRows[${i}].name=this.value"></td><td class="p-1"><input type="number" min="0" class="gold-input rounded p-2 w-20" value="${r.price}" oninput="vendorProductRows[${i}].price=+this.value||0;renderVendorProductTotal()"></td><td class="p-1"><input type="number" min="0" class="gold-input rounded p-2 w-16" value="${r.qty}" oninput="vendorProductRows[${i}].qty=+this.value||0;renderVendorProductTotal()"></td><td class="p-1"><input type="number" min="0" step="0.01" class="gold-input rounded p-2 w-20" value="${r.sqFt||''}" placeholder="Sq.Ft" oninput="vendorProductRows[${i}].sqFt=+this.value||0;renderVendorProductTotal()"></td><td class="p-1 font-semibold">৳${vendorProductAmount(r)}</td><td><button onclick="vendorProductRows.splice(${i},1);if(!vendorProductRows.length)vendorProductRows.push({name:'',price:0,qty:1,sqFt:0});renderVendorProductRows()">×</button></td></tr>`).join('');renderVendorProductTotal();}
+    function renderVendorProductTotal(){if($('vendorPurchaseTotal'))$('vendorPurchaseTotal').innerText=Math.round(vendorProductRows.reduce((s,r)=>s+vendorProductAmount(r),0));}
+    function resetVendorPurchaseForm(){editingVendorPurchaseId=null;$('vendorName').value='';$('vendorDate').value='';vendorProductRows=[{name:'',price:0,qty:1,sqFt:0}];$('vendorPurchaseSaveBtn').innerText='ভেন্ডর হিসাব সেভ করুন';$('vendorPurchaseCancelBtn').classList.add('hidden');renderVendorProductRows();}
+    function saveVendorPurchase(){const items=vendorProductRows.filter(r=>r.name.trim()).map(r=>({...r,amount:vendorProductAmount(r)}));if(!items.length)return showToast('পণ্যের নাম লিখুন','error');const record={vendor:$('vendorName').value.trim(),date:$('vendorDate').value||getTodayISO(),items,total:items.reduce((s,r)=>s+r.amount,0)};if(editingVendorPurchaseId){vendorPurchases=vendorPurchases.map(v=>v.id===editingVendorPurchaseId?{...v,...record}:v);showToast('ভেন্ডর হিসাব আপডেট হয়েছে');}else{vendorPurchases.unshift({id:Date.now(),...record});showToast('ভেন্ডর হিসাব সেভ হয়েছে');}setStore('press_vendor_purchases',vendorPurchases);resetVendorPurchaseForm();renderVendorPurchaseList();}
+    function editVendorPurchase(id){const v=vendorPurchases.find(x=>x.id===id);if(!v)return;editingVendorPurchaseId=id;$('vendorName').value=v.vendor||'';$('vendorDate').value=v.date||getTodayISO();vendorProductRows=(v.items||[]).map(x=>({name:x.name||'',price:Number(x.price||0),qty:Number(x.qty||1),sqFt:Number(x.sqFt||0)}));if(!vendorProductRows.length)vendorProductRows=[{name:'',price:0,qty:1,sqFt:0}];$('vendorPurchaseSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('vendorPurchaseCancelBtn').classList.remove('hidden');renderVendorProductRows();$('section-vendor').scrollIntoView({behavior:'smooth',block:'start'});}
+    function deleteVendorPurchase(id){const v=vendorPurchases.find(x=>x.id===id);if(!v)return;openCustomModal({title:'ভেন্ডর হিসাব মুছে ফেলুন',message:`<b>${esc(v.vendor||'ভেন্ডর')}</b> · ৳${v.total}<br>এই হিসাবটি মুছে ফেলতে চান?`,confirmText:'হ্যাঁ, মুছে ফেলুন',onConfirm:()=>{vendorPurchases=vendorPurchases.filter(x=>x.id!==id);setStore('press_vendor_purchases',vendorPurchases);if(editingVendorPurchaseId===id)resetVendorPurchaseForm();closeCustomModal();renderVendorPurchaseList();showToast('ভেন্ডর হিসাব মুছে ফেলা হয়েছে','info');}});}
+    function renderVendorPurchaseList(){const el=$('vendorPurchaseList');if(!el)return;el.innerHTML=vendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div class="min-w-0"><b>${esc(v.vendor||'ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' × '+x.qty+(Number(x.sqFt||0)>0?' · '+x.sqFt+' Sq.Ft':'')).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editVendorPurchase(${v.id})" title="এডিট" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteVendorPurchase(${v.id})" title="ডিলেট" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ভেন্ডর হিসাব নেই</p>';}
     // ৩. বকেয়া লেজার
     function renderDueLedger() {
       const custDues = [
@@ -1277,12 +1527,40 @@
       setStore('press_jobs', machineJobs); $('newJobInput').value = ''; renderJobs();
     }
     function toggleJob(id) { machineJobs = machineJobs.map(j => j.id === id ? { ...j, done: !j.done } : j); setStore('press_jobs', machineJobs); renderJobs(); }
+    function editMachineJob(id) {
+      const job = machineJobs.find(j => j.id === id); if (!job) return;
+      openCustomModal({ title: 'মেশিন রুমের কাজ এডিট', message: 'কাজের বিবরণ পরিবর্তন করুন', showInput: true, defaultValue: job.title, inputLabel: 'কাজের বিবরণ', confirmText: 'পরিবর্তন সেভ করুন', onConfirm: value => {
+        const title = String(value || '').trim(); if (!title) return showToast('কাজের বিবরণ দিন', 'error');
+        machineJobs = machineJobs.map(j => j.id === id ? { ...j, title } : j);
+        setStore('press_jobs', machineJobs); closeCustomModal(); renderJobs(); showToast('কাজের বিবরণ আপডেট হয়েছে');
+      }});
+    }
+    function deleteMachineJob(id) {
+      const job = machineJobs.find(j => j.id === id);
+      if (!job) return;
+      openCustomModal({
+        title: 'কাজ মুছে ফেলুন',
+        message: `<b>${job.title}</b><br>এই কাজটি মেশিন রুমের তালিকা থেকে মুছে ফেলতে চান?`,
+        confirmText: 'হ্যাঁ, মুছে ফেলুন',
+        onConfirm: () => {
+          machineJobs = machineJobs.filter(j => j.id !== id);
+          setStore('press_jobs', machineJobs);
+          closeCustomModal();
+          renderJobs();
+          showToast('কাজটি মুছে ফেলা হয়েছে', 'info');
+        }
+      });
+    }
     function renderJobs() {
       $('machineJobList').innerHTML = machineJobs.map(j => `
         <div class="p-3 border border-zinc-800 rounded-xl flex justify-between items-center gap-2 bg-zinc-900/70 text-xs">
-          <div><p class="font-bold ${j.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${j.title}</p><p class="text-[11px] text-zinc-500">${j.dateTime}</p></div>
-          <button onclick="toggleJob(${j.id})" class="px-3 py-1.5 rounded-lg font-bold shrink-0 ${j.done ? 'bg-emerald-600 text-white' : 'gold-gradient text-black'}">${j.done ? '✓ শেষ' : 'চলছে'}</button>
-        </div>`).join('');
+          <div class="min-w-0 flex-1"><p class="font-bold ${j.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${j.title}</p><p class="text-[11px] text-zinc-500">${j.dateTime}</p></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleJob(${j.id})" class="px-3 py-1.5 rounded-lg font-bold ${j.done ? 'bg-emerald-600 text-white' : 'gold-gradient text-black'}">${j.done ? '✓ শেষ' : 'চলছে'}</button>
+            <button onclick="editMachineJob(${j.id})" title="কাজ এডিট" class="px-2.5 py-1.5 rounded-lg font-bold bg-blue-600 text-white">✏️</button>
+            <button onclick="deleteMachineJob(${j.id})" title="কাজ মুছুন" aria-label="কাজ মুছুন" class="px-3 py-1.5 rounded-lg font-bold bg-rose-600 hover:bg-rose-700 text-white">🗑️ ডিলেট</button>
+          </div>
+        </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">এখনো কোনো কাজ যোগ করা হয়নি</p>';
     }
 
     // =========================================================================
@@ -1518,20 +1796,20 @@
       const customer = $('persCustomer').value.trim(), valid = memoRows.pers.filter(r => r.desc.trim());
       if (!customer || !valid.length) return showToast('কাস্টমার ও কাজের বিবরণ দিন', 'error');
       const items = valid.map(r => ({ desc: r.desc.trim(), qty: r.qty || 1, rate: r.rate || 0, amount: Math.round((r.qty || 1) * (r.rate || 0)) }));
-      const bill = items.reduce((s, x) => s + x.amount, 0), cost = Number($('persCost').value || 0), paid = Number($('persPaid').value || 0);
+      const delivery = Math.max(0, Number($('persDeliveryCharge')?.value || 0)), bill = items.reduce((s, x) => s + x.amount, 0) + delivery, cost = Number($('persCost').value || 0), paid = Number($('persPaid').value || 0);
       const workTitle = items.map(x => `${x.desc} (${x.qty})`).join(', ');
       if (editingState.pers) {
-        personalOrders = personalOrders.map(o => o.id === editingState.pers ? { ...o, customer, phone: $('persPhone').value.trim(), address: $('persAddress').value.trim(), workTitle, items, cost, bill, paid, due: Math.max(0, bill - paid), profit: bill - cost } : o);
+        personalOrders = personalOrders.map(o => o.id === editingState.pers ? { ...o, customer, phone: $('persPhone').value.trim(), address: $('persAddress').value.trim(), workTitle, items, delivery, cost, bill, paid, due: Math.max(0, bill - paid), profit: bill - cost } : o);
         showToast('ব্যক্তিগত অর্ডার আপডেট হয়েছে');
       } else {
-        personalOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('persPhone').value.trim(), address: $('persAddress').value.trim(), workTitle, items, cost, bill, paid, due: Math.max(0, bill - paid), profit: bill - cost, dateTime: getBangladeshDateTime() });
+        personalOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('persPhone').value.trim(), address: $('persAddress').value.trim(), workTitle, items, delivery, cost, bill, paid, due: Math.max(0, bill - paid), profit: bill - cost, dateTime: getBangladeshDateTime() });
         showToast('ব্যক্তিগত অর্ডার সেভ হয়েছে');
       }
       setStore('personal_desk_orders', personalOrders); resetMemoForm('pers'); renderPersonalOrders();
     }
     function editPersonalOrder(id) {
       const o = personalOrders.find(x => x.id === id); if (!o) return;
-      editingState.pers = id; $('persCustomer').value = o.customer || ''; $('persPhone').value = o.phone || ''; $('persAddress').value = o.address || ''; $('persCost').value = o.cost || 0; $('persPaid').value = o.paid || 0;
+      editingState.pers = id; $('persCustomer').value = o.customer || ''; $('persPhone').value = o.phone || ''; $('persAddress').value = o.address || ''; $('persCost').value = o.cost || 0; $('persPaid').value = o.paid || 0; $('persDeliveryCharge').value = o.delivery || 0;
       memoRows.pers = (o.items && o.items.length) ? o.items.map(x => ({ desc: x.desc, qty: x.qty, rate: x.rate })) : [{ desc: o.workTitle, qty: 1, rate: o.bill }];
       renderMemoRows('pers'); $('persFormTitle').innerText = '✏️ এডিট: ' + o.customer; $('persSaveBtn').innerText = '✓ আপডেট করুন'; $('persCancelEditBtn').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1607,7 +1885,7 @@
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.bill}</b> | বাকি: <b class="text-rose-400">৳${o.due}</b></p><p class="text-emerald-400 font-bold">লাভ: ৳${o.profit}</p></div>
             ${o.due > 0 ? `<button onclick="collectPersonalDue(${o.id}, ${o.due}, '${esc(o.customer)}')" class="bg-emerald-600 text-white px-2 py-1.5 rounded-lg font-bold">+ জমা</button>` : ''}
             <button onclick="editPersonalOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded-lg font-bold">✏️</button>
-            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, product: o.workTitle, items: o.items, bill: o.bill, paid: o.paid, due: o.due, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
+            <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, product: o.workTitle, items: o.items, delivery:o.delivery || 0, bill: o.bill, paid: o.paid, due: o.due, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
             <button onclick="deleteItem('personal_desk_orders', ${o.id})" class="text-rose-400 font-bold px-1">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো ব্যক্তিগত অর্ডার নেই</p>';
@@ -1677,7 +1955,7 @@
     }
 
     // ইনিশিয়াল রেন্ডার
-    renderMemoRows('in'); renderMemoRows('ven'); renderMemoRows('pers'); renderDigitalRows(); renderSalaryEntryRows();
+    renderMemoRows('in'); renderMemoRows('ven'); renderVendorProductRows(); renderVendorPurchaseList(); renderMemoRows('pers'); renderDigitalRows(); renderSalaryEntryRows();
     window.reloadAppStateFromStorage = function() {
       inhouseOrders = getStore('press_inhouse_orders'); vendorPressOrders = getStore('press_vendor_orders');
       digitalOrders = getStore('press_digital_orders'); staffSalaries = getStore('press_staff_salaries');
@@ -1705,7 +1983,7 @@
     await setPersistence(auth, browserLocalPersistence);
     enableIndexedDbPersistence(db).catch(() => {});
 
-    const SYNC_KEYS = ['press_inhouse_orders', 'press_vendor_orders', 'press_digital_orders', 'press_staff_salaries', 'press_detailed_nasta', 'press_tea_prev_dues', 'press_jobs', 'personal_desk_orders', 'personal_desk_pin'];
+    const SYNC_KEYS = ['press_inhouse_orders', 'press_vendor_orders', 'press_vendor_purchases', 'press_digital_orders', 'press_staff_salaries', 'press_detailed_nasta', 'press_tea_prev_dues', 'press_jobs', 'personal_desk_orders', 'personal_desk_pin'];
     const docRef = doc(db, "press_erp_data", "main_store");
     let isRemote = false, unsub = null;
 
