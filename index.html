@@ -282,6 +282,11 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
           <button onclick="closeInvoiceModal()" class="bg-rose-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">✕</button>
         </div>
       </div>
+      <div id="invoiceDatePickerBar" class="hidden bg-zinc-100 text-zinc-900 px-3 py-2 flex flex-wrap items-center gap-2 border-b border-zinc-300">
+        <label for="invoiceCustomDate" class="text-xs font-bold">ইনভয়েসের তারিখ নির্বাচন করুন:</label>
+        <input id="invoiceCustomDate" type="date" class="border border-zinc-400 rounded-lg px-2 py-1.5 text-sm bg-white" onchange="updateInvoiceDisplayDate(this.value)">
+        <span class="text-[11px] text-zinc-500">নির্বাচিত তারিখ PDF-তে দেখাবে।</span>
+      </div>
       <div id="invoicePrintArea" class="bg-white text-slate-900"></div>
     </div>
   </div>
@@ -323,7 +328,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
       <!-- ডেস্কটপ ট্যাব -->
       <div class="hidden md:grid grid-cols-7 gap-1.5 luxury-card p-1.5 rounded-xl mb-5">
         <button onclick="switchTab('offset')" id="tab-offset" class="tab-btn gold-gradient text-black py-2.5 px-2 rounded-lg text-xs font-bold">🖨️ অফসেট ও মেমো</button>
-        <button onclick="switchTab('vendor')" id="tab-vendor" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">📦 ভেন্ডর</button>
+        
         <button onclick="switchTab('digital')" id="tab-digital" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">📐 ডিজিটাল (Sq.Ft)</button>
         <button onclick="switchTab('due')" id="tab-due" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">📒 বকেয়া <span id="dueNavBadge" class="ml-1 bg-rose-600 text-white text-[10px] px-1.5 rounded-full hidden">০</span></button>
         <button onclick="switchTab('salary')" id="tab-salary" class="tab-btn text-zinc-300 py-2.5 px-2 rounded-lg text-xs font-bold">👷 বেতন ও বোনাস</button>
@@ -335,7 +340,6 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
       <!-- মোবাইল বটম নেভিগেশন -->
       <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-lg border-t border-amber-500/30 px-1 py-1.5 flex justify-around items-center overflow-x-auto">
         <button onclick="switchTab('offset')" id="mtab-offset" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-amber-400 font-bold"><span class="text-base">🖨️</span><span class="text-[10px]">অফসেট</span></button>
-        <button onclick="switchTab('vendor')" id="mtab-vendor" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span>📦</span><span class="text-[10px]">ভেন্ডর</span></button>
         <button onclick="switchTab('digital')" id="mtab-digital" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span class="text-base">📐</span><span class="text-[10px]">ডিজিটাল</span></button>
         <button onclick="switchTab('due')" id="mtab-due" class="mtab-btn relative flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span class="text-base">📒</span><span class="text-[10px]">বকেয়া</span><span id="mDueNavBadge" class="absolute -top-0.5 right-0 bg-rose-600 text-white text-[9px] px-1 rounded-full hidden">০</span></button>
         <button onclick="switchTab('nasta')" id="mtab-nasta" class="mtab-btn flex flex-col items-center py-1 px-1.5 rounded-lg text-zinc-400"><span class="text-base">☕</span><span class="text-[10px]">নাস্তা</span></button>
@@ -362,7 +366,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
               <input type="text" id="inCustomer" placeholder="প্রতিষ্ঠান / কাস্টমারের নাম *" class="p-2.5 rounded-lg font-semibold gold-input" />
               <input type="tel" id="inPhone" placeholder="মোবাইল নম্বর" class="p-2.5 rounded-lg gold-input" />
               <input type="text" id="inAddress" placeholder="ঠিকানা" class="p-2.5 rounded-lg gold-input" />
-<select id="inCategory" class="p-2.5 rounded-lg font-semibold gold-input"><option>কার্ড</option><option>মেমো</option><option>রশিদ</option><option>ব্যানার</option><option>স্টিকার</option><option>অন্যান্য</option></select>
+<select id="inCategory" class="p-2.5 rounded-lg font-semibold gold-input"><option>কার্ড</option><option>মেমো</option><option>রশিদ</option><option>স্টিকার</option><option>অন্যান্য</option></select>
             </div>
 
             <div class="border border-amber-500/30 rounded-xl overflow-hidden">
@@ -471,7 +475,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
             <input type="tel" id="digPhone" placeholder="মোবাইল নম্বর" class="p-2.5 rounded-lg gold-input" />
             <input type="text" id="digAddress" placeholder="ঠিকানা" class="p-2.5 rounded-lg gold-input" />
             <input type="text" id="digVendor" placeholder="ভেন্ডর প্রেসের নাম" class="p-2.5 rounded-lg gold-input" />
-<select id="digCategory" class="p-2.5 rounded-lg font-semibold gold-input"><option>কার্ড</option><option>মেমো</option><option>রশিদ</option><option>ব্যানার</option><option>স্টিকার</option><option>অন্যান্য</option></select>
+<select id="digCategory" class="p-2.5 rounded-lg font-semibold gold-input"><option>ব্যানার</option><option>স্টিকার</option><option>অন্যান্য</option></select>
           </div>
 
           <div class="border border-amber-500/30 rounded-xl overflow-hidden">
@@ -480,12 +484,13 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
                 <thead class="bg-gradient-to-r from-amber-600 to-orange-700 text-white">
                   <tr>
                     <th class="p-2 w-8 text-center">No</th>
-                    <th class="p-2 min-w-[140px]">Description (ব্যানার/স্টিকার)</th>
+                    <th class="p-2 min-w-[140px]">Description (ডিজিটাল কাজ)</th>
                     <th class="p-2 w-16 text-center">প্রস্থ</th>
                     <th class="p-2 w-16 text-center">উচ্চতা</th>
                     <th class="p-2 w-14 text-center">পিস</th>
                     <th class="p-2 w-20 text-center">ভেন্ডর রেট</th>
                     <th class="p-2 w-20 text-center">কাস্ট. রেট</th>
+                    <th class="p-2 w-28 text-center">অন্যান্য</th>
                     <th class="p-2 w-24 text-right">Amount (৳)</th>
                     <th class="p-2 w-8"></th>
                   </tr>
@@ -514,14 +519,6 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
         </div>
       </div>
 
-      <div id="section-vendor" class="tab-section hidden space-y-4">
-        <div class="luxury-card p-4 rounded-2xl space-y-3"><h2 class="font-bold text-base">📦 ভেন্ডর হিসাব</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="vendorName" class="gold-input p-3 rounded-xl" placeholder="ভেন্ডরের নাম (ঐচ্ছিক)"/><input id="vendorDate" type="date" class="gold-input p-3 rounded-xl"/></div>
-          <div class="overflow-x-auto border border-zinc-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-zinc-100"><tr><th class="p-2">#</th><th class="p-2">পণ্যের নাম</th><th class="p-2">দাম</th><th class="p-2">পরিমাণ</th><th class="p-2">Sq.Ft</th><th class="p-2">মোট</th><th></th></tr></thead><tbody id="vendorProductRows"></tbody></table></div>
-          <div class="flex justify-between items-center"><button onclick="addVendorProductRow()" class="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">+ পণ্য যোগ করুন</button><b>মোট: ৳ <span id="vendorPurchaseTotal">0</span></b></div>
-          <div class="flex gap-2"><button id="vendorPurchaseSaveBtn" onclick="saveVendorPurchase()" class="flex-1 gold-gradient py-3 rounded-xl font-bold">ভেন্ডর হিসাব সেভ করুন</button><button id="vendorPurchaseCancelBtn" onclick="resetVendorPurchaseForm()" class="hidden px-4 py-3 rounded-xl bg-zinc-200 text-zinc-800 font-bold">বাতিল</button></div></div>
-        <div class="luxury-card p-4 rounded-2xl"><h3 class="font-bold mb-3">ভেন্ডর হিসাবের তালিকা</h3><div id="vendorPurchaseList" class="space-y-2"></div></div>
-      </div>
       <!-- ৩. বকেয়া লেজার -->
       <div id="section-due" class="tab-section hidden space-y-4">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -571,6 +568,11 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
                 </thead>
                 <tbody id="salaryRowsBody" class="divide-y divide-zinc-800 bg-zinc-950"></tbody>
               </table>
+            </div>
+            <div id="salaryInstallmentGuide" class="mx-2 mb-2 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-xs space-y-1">
+              <p class="font-bold text-emerald-600">💵 বেতন কিস্তিতে পরিশোধ</p>
+              <p>প্রথমে মূল বেতন ও আজকের জমার টাকা লিখে সেভ করুন। এরপর বেতনের তালিকা থেকে <b>+ কিস্তি জমা</b> চাপ দিয়ে শনিবার, রবিবার বা অন্য যেকোনো দিনে বাকি টাকা ভাগে ভাগে জমা দিতে পারবেন। প্রতিটি জমার তারিখ ও মাসের সপ্তাহ অটোমেটিক দেখাবে।</p>
+              <p id="salaryWeekPreview" class="font-semibold text-emerald-700">আজকের সপ্তাহ: স্বয়ংক্রিয়ভাবে গণনা হবে</p>
             </div>
             <div class="p-2 bg-zinc-900 flex flex-wrap justify-between items-center gap-2">
               <button type="button" id="addSalaryRowBtn" onclick="addSalaryRow()" class="bg-amber-500/20 hover:bg-amber-500 hover:text-black text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-xs font-bold">+ নতুন রো যোগ করুন</button>
@@ -752,6 +754,80 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
           </div>
           <div id="personalOrderList" class="space-y-2.5"></div>
         </div>
+
+      <div class="luxury-card p-3.5 rounded-xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-sm">🔐 গোপন ভেন্ডর ম্যানেজমেন্ট</h2>
+          <span class="text-[10px] text-emerald-600 font-bold">PIN সুরক্ষিত</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="privateVendorTabOffset" onclick="switchPrivateVendor('offset')" class="px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white">অফসেট ভেন্ডর</button>
+          <button id="privateVendorTabDigital" onclick="switchPrivateVendor('digital')" class="px-4 py-2 rounded-full text-xs font-bold bg-zinc-200 text-zinc-700">ডিজিটাল ভেন্ডর</button>
+        </div>
+      </div>
+      <div id="privateOffsetVendorPanel" class="vendor-private-panel space-y-4">
+        <div class="luxury-card p-4 rounded-2xl space-y-3"><h2 class="font-bold text-base">📦 অফসেট ভেন্ডর</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="vendorName" class="gold-input p-3 rounded-xl" placeholder="অফসেট ভেন্ডরের নাম (ঐচ্ছিক)"/><input id="vendorDate" type="date" class="gold-input p-3 rounded-xl"/></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="vendorRatePreset" class="text-[11px] font-bold text-amber-600">প্রেস ভেন্ডর আইটেম ও নির্ধারিত রেট</label>
+              <select id="vendorRatePreset" onchange="applyVendorRatePreset(this.value)" class="gold-input p-3 rounded-xl w-full">
+                <option value="">আইটেম নির্বাচন করুন</option>
+                <optgroup label="৪ কালার ৮০ গ্রাম অফসেট পেপার">
+                  <option value="পিস|৯×১৪|2000">৯×১৪ — ৳২০০০</option><option value="পিস|A4|1400">A4 — ৳১৪০০</option><option value="পিস|১/৫|1250">১/৫ — ৳১২৫০</option><option value="পিস|১/৬|1100">১/৬ — ৳১১০০</option><option value="পিস|১/৮|800">১/৮ — ৳৮০০</option><option value="পিস|A4 (৫০০ পিস)|1100">A4 (৫০০ পিস) — ৳১১০০</option><option value="পিস|A4 (১০০০ পিস) ব্যাক টু ব্যাক|2100">A4 (১০০০ পিস) ব্যাক টু ব্যাক — ৳২১০০</option>
+                </optgroup>
+                <optgroup label="৪ কালার ১০০ গ্রাম অফসেট পেপার">
+                  <option value="পিস|৯×১৪ (১০০০ পিস)|2400">৯×১৪ (১০০০ পিস) — ৳২৪০০</option><option value="পিস|A4|1700">A4 — ৳১৭০০</option><option value="পিস|A4 (৫০০ পিস)|1300">A4 (৫০০ পিস) — ৳১৩০০</option><option value="পিস|A4 (১০০০ পিস) ব্যাক টু ব্যাক|2300">A4 (১০০০ পিস) ব্যাক টু ব্যাক — ৳২৩০০</option>
+                </optgroup>
+                <optgroup label="৪ কালার ১২০ গ্রাম অফসেট পেপার">
+                  <option value="পিস|A4|2100">A4 — ৳২১০০</option>
+                </optgroup>
+                <optgroup label="৪ কালার স্টিকার">
+                  <option value="ইঞ্চি|৭×৩.২৫ স্টিকার|1100">৭×৩.২৫ — ৳১১০০</option><option value="ইঞ্চি|৭×৮ স্টিকার|1450">৭×৮ — ৳১৪৫০</option><option value="ইঞ্চি|৭×৫ স্টিকার|1600">৭×৫ — ৳১৬০০</option><option value="ইঞ্চি|১০×৫ স্টিকার|2700">১০×৫ — ৳২৭০০</option><option value="ইঞ্চি|১০×৭ স্টিকার|3000">১০×৭ — ৳৩০০০</option>
+                </optgroup>
+                <optgroup label="৪ কালার আর্ট পেপার">
+                  <option value="পিস|A4 ১০০ গ্রাম ১ পাশ|1800">A4 ১০০ গ্রাম ১ পাশ — ৳১৮০০</option><option value="পিস|A4 ১০০ গ্রাম ব্যাক টু ব্যাক|2200">A4 ১০০ গ্রাম ব্যাক টু ব্যাক — ৳২২০০</option><option value="পিস|A4 ১২০ গ্রাম ১ পাশ|2100">A4 ১২০ গ্রাম ১ পাশ — ৳২১০০</option><option value="পিস|A4 ১২০ গ্রাম ব্যাক টু ব্যাক|2600">A4 ১২০ গ্রাম ব্যাক টু ব্যাক — ৳২৬০০</option>
+                </optgroup>
+                <optgroup label="১ কালার ৬৫ গ্রাম পেপার">
+                  <option value="পিস|১/৮ ১০০০ কপি|850">১/৮ ১০০০ কপি — ৳৮৫০</option><option value="পিস|১/৮ ২০০০ কপি|1400">১/৮ ২০০০ কপি — ৳১৪০০</option><option value="পিস|১/৪ ১০০০ কপি|1000">১/৪ ১০০০ কপি — ৳১০০০</option><option value="পিস|১/৪ ১০০০ কপি লিফলেট|1000">১/৪ ১০০০ কপি লিফলেট — ৳১০০০</option>
+                </optgroup>
+                <optgroup label="অন্যান্য প্রেস কাজ">
+                  <option value="অন্যান্য|অটো কার্বন ১০০০ কপি ১ কালার|1100">অটো কার্বন ১০০০ কপি ১ কালার — ৳১১০০</option><option value="অন্যান্য|অটো কার্বন ২০০০ কপি ১ কালার|2100">অটো কার্বন ২০০০ কপি ১ কালার — ৳২১০০</option><option value="অন্যান্য|অটো কার্বন ১০০০ কপি ২ কালার|1350">অটো কার্বন ১০০০ কপি ২ কালার — ৳১৩৫০</option><option value="অন্যান্য|অটো কার্বন ২০০০ কপি ২ কালার|2450">অটো কার্বন ২০০০ কপি ২ কালার — ৳২৪৫০</option>
+                  <option value="অন্যান্য|লেমিনেশন নরমাল|220">লেমিনেশন নরমাল — ৳২২০</option><option value="অন্যান্য|গ্লোসি নরমাল|220">গ্লোসি নরমাল — ৳২২০</option><option value="অন্যান্য|ম্যাট লেমিনেশন|230">ম্যাট লেমিনেশন — ৳২৩০</option><option value="অন্যান্য|ম্যাট লেমিনেশন বড়|380">ম্যাট লেমিনেশন বড় — ৳৩৮০</option><option value="অন্যান্য|স্পট লেমিনেশন|340">স্পট লেমিনেশন — ৳৩৪০</option><option value="অন্যান্য|স্পট লেমিনেশন বড়|550">স্পট লেমিনেশন বড় — ৳৫৫০</option><option value="অন্যান্য|স্পট ডাই কাটিং ছোট|500">স্পট ডাই কাটিং ছোট — ৳৫০০</option><option value="অন্যান্য|স্পট ডাই কাটিং বড়|670">স্পট ডাই কাটিং বড় — ৳৬৭০</option><option value="অন্যান্য|ব্যাক টু ব্যাক গ্লোসি|440">ব্যাক টু ব্যাক গ্লোসি — ৳৪৪০</option><option value="অন্যান্য|ব্যাক টু ব্যাক ম্যাট|440">ব্যাক টু ব্যাক ম্যাট — ৳৪৪০</option><option value="অন্যান্য|ব্যাক টু ব্যাক ম্যাট বড়|700">ব্যাক টু ব্যাক ম্যাট বড় — ৳৭০০</option><option value="অন্যান্য|ব্যাক টু ব্যাক স্পট|550">ব্যাক টু ব্যাক স্পট — ৳৫৫০</option><option value="অন্যান্য|ব্যাক টু ব্যাক স্পট বড়|850">ব্যাক টু ব্যাক স্পট বড় — ৳৮৫০</option><option value="অন্যান্য|ব্যাক টু ব্যাক স্পট ড্রাই ছোট|750">ব্যাক টু ব্যাক স্পট ড্রাই ছোট — ৳৭৫০</option><option value="অন্যান্য|ব্যাক টু ব্যাক স্পট ড্রাই বড়|950">ব্যাক টু ব্যাক স্পট ড্রাই বড় — ৳৯৫০</option>
+                </optgroup>
+              </select>
+            </div>
+            <p class="text-[11px] text-zinc-500 self-end">আইটেম নির্বাচন করলে নাম, ধরন ও ভেন্ডর রেট বসবে। পরিমাণ প্রয়োজনমতো দিন, চাইলে রেটও পরিবর্তন করতে পারবেন।</p>
+          </div>
+          <div class="overflow-x-auto border border-zinc-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-zinc-100"><tr><th class="p-2">#</th><th class="p-2">কাজ / পণ্যের নাম</th><th class="p-2">ধরন</th><th class="p-2">পরিমাণ</th><th class="p-2">দর / একক</th><th class="p-2">মোট</th><th></th></tr></thead><tbody id="vendorProductRows"></tbody></table></div>
+          <div class="flex justify-between items-center"><button onclick="addVendorProductRow()" class="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">+ পণ্য যোগ করুন</button><b>মোট: ৳ <span id="vendorPurchaseTotal">0</span></b></div>
+          <div class="flex gap-2"><button id="vendorPurchaseSaveBtn" onclick="saveVendorPurchase()" class="flex-1 gold-gradient py-3 rounded-xl font-bold">অফসেট ভেন্ডর হিসাব সেভ করুন</button><button id="vendorPurchaseCancelBtn" onclick="resetVendorPurchaseForm()" class="hidden px-4 py-3 rounded-xl bg-zinc-200 text-zinc-800 font-bold">বাতিল</button></div></div>
+        <div class="luxury-card p-4 rounded-2xl"><h3 class="font-bold mb-3">অফসেট ভেন্ডরের তালিকা</h3><div id="vendorPurchaseList" class="space-y-2"></div></div>
+      </div>
+
+      <div id="privateDigitalVendorPanel" class="vendor-private-panel hidden space-y-4">
+        <div class="luxury-card p-4 rounded-2xl space-y-3">
+          <h2 class="font-bold text-base">📐 ডিজিটাল ভেন্ডর হিসাব</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="digitalVendorName" class="gold-input p-3 rounded-xl" placeholder="ডিজিটাল ভেন্ডরের নাম (ঐচ্ছিক)"/>
+            <input id="digitalVendorDate" type="date" class="gold-input p-3 rounded-xl"/>
+          </div>
+          <div class="overflow-x-auto border border-zinc-200 rounded-xl">
+            <table class="w-full text-xs"><thead class="bg-zinc-100"><tr><th class="p-2">#</th><th class="p-2">পণ্যের নাম</th><th class="p-2">W (ft)</th><th class="p-2">H (ft)</th><th class="p-2">পিস</th><th class="p-2">Sq.Ft</th><th class="p-2">প্রতি Sq.Ft দর</th><th class="p-2">অন্যান্য</th><th class="p-2">মোট</th><th></th></tr></thead><tbody id="digitalVendorProductRows"></tbody></table>
+          </div>
+          <div class="flex justify-between items-center">
+            <button onclick="addDigitalVendorProductRow()" class="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">+ পণ্য যোগ করুন</button>
+            <b>মোট: ৳ <span id="digitalVendorPurchaseTotal">0</span></b>
+          </div>
+          <div class="flex gap-2">
+            <button id="digitalVendorSaveBtn" onclick="saveDigitalVendorPurchase()" class="flex-1 gold-gradient py-3 rounded-xl font-bold">ডিজিটাল ভেন্ডর হিসাব সেভ করুন</button>
+            <button id="digitalVendorCancelBtn" onclick="resetDigitalVendorForm()" class="hidden px-4 py-3 rounded-xl bg-zinc-200 text-zinc-800 font-bold">বাতিল</button>
+          </div>
+        </div>
+        <div class="luxury-card p-4 rounded-2xl"><h3 class="font-bold mb-3">ডিজিটাল ভেন্ডরের তালিকা</h3><div id="digitalVendorPurchaseList" class="space-y-2"></div></div>
+      </div>
+
       </div>
     </div>
   </div>
@@ -824,10 +900,31 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
 
     // Cash Memo / Invoice & Summary PDF ডাউনলোডার (স্বয়ংক্রিয় তারিখ ও সময়সহ)
     let currentInvoiceFilename = 'RS_Visuals_Document.pdf';
+    let currentInvoiceDateValue = '';
+    let currentInvoiceNo = '';
+    function formatInvoiceDate(value) {
+      if (!value) return '';
+      const parts = value.split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    }
+    function updateInvoiceDisplayDate(value) {
+      if (!value) return;
+      currentInvoiceDateValue = value;
+      const dateNode = $('invoiceSelectedDateText');
+      if (dateNode) dateNode.innerText = formatInvoiceDate(value);
+      const customerNode = $('invoicePrintArea').querySelector('[data-invoice-customer]');
+      const safeCustomer = customerNode?.dataset.invoiceCustomer || 'Client';
+      currentInvoiceFilename = `RS_Visuals_Memo_${safeCustomer}_${currentInvoiceNo}_${value}.pdf`;
+    }
+    function getInvoiceSqFt(it){const saved=it?.sqFt??it?.raw?.sqFt;if(saved!==undefined&&saved!==null&&saved!=='')return saved;const h=Number(it?.h??it?.raw?.h??0),w=Number(it?.w??it?.raw?.w??0),pcs=Number(it?.pcs??it?.raw?.pcs??1);const area=h*w*pcs;return area>0?area:'';}
     function openInvoiceModal(inv) {
       const generatedAt = getBangladeshDateTime();
       $('pdfModalHeaderLabel').innerText = '🧾 RS VISUALS — Cash Memo / Invoice';
-      currentInvoiceFilename = `RS_Visuals_Memo_${(inv.customer || 'Client').replace(/\s+/g, '_')}_${inv.invNo}_${getTodayISO()}.pdf`;
+      $('invoiceDatePickerBar').classList.remove('hidden');
+      currentInvoiceDateValue = getTodayISO();
+      currentInvoiceNo = inv.invNo || '';
+      $('invoiceCustomDate').value = currentInvoiceDateValue;
+      currentInvoiceFilename = `RS_Visuals_Memo_${(inv.customer || 'Client').replace(/\s+/g, '_')}_${inv.invNo}_${currentInvoiceDateValue}.pdf`;
       const items = (inv.items && inv.items.length) ? inv.items : [{ desc: inv.product || 'Printing Work', qty: inv.qtyOrSize || 1, rate: inv.bill, amount: inv.bill }];
       // Invoice totals: bill is the saved customer total (including delivery where applicable).
       const deliveryCharge = Math.max(0, Number(inv.delivery || 0));
@@ -842,9 +939,11 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
         rowsHtml += `
           <tr class="border-b border-amber-200/80 ${i % 2 === 1 ? 'bg-amber-50/30' : 'bg-white'}">
             <td class="border-r border-amber-300 p-1.5 text-center font-semibold text-zinc-600">${it ? i + 1 : '&nbsp;'}</td>
-            <td class="border-r border-amber-300 p-1.5 font-bold text-zinc-900">${it ? it.desc : ''}</td>
-            <td class="border-r border-amber-300 p-1.5 text-center text-zinc-800">${it ? it.qty : ''}</td>
-            <td class="border-r border-amber-300 p-1.5 text-center text-zinc-800">${it ? it.rate : ''}</td>
+            <td class="border-r border-amber-300 p-1.5 font-bold text-zinc-900 whitespace-pre-line">${it ? it.desc : ''}</td>
+            <td class="border-r border-amber-300 p-1.5 text-center text-zinc-800">${it ? (it.h ?? it.raw?.h ?? '') : ''}</td>
+            <td class="border-r border-amber-300 p-1.5 text-center text-zinc-800">${it ? (it.w ?? it.raw?.w ?? '') : ''}</td>
+            <td class="border-r border-amber-300 p-1.5 text-center text-zinc-800">${it ? getInvoiceSqFt(it) : ''}</td>
+            <td class="border-r border-amber-300 p-1.5 text-center text-zinc-800">${it ? (it.qty ?? '') : ''}</td>
             <td class="p-1.5 text-right font-bold text-zinc-900">${it ? '৳ ' + it.amount : ''}</td>
           </tr>`;
       }
@@ -867,18 +966,18 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
           <div class="flex flex-wrap justify-between items-center gap-2 text-xs pt-1">
             <p class="font-bold">No: <span class="text-rose-600 text-sm">#${inv.invNo}</span></p>
             <div class="flex items-center border border-zinc-400 rounded overflow-hidden">
-              <span class="bg-zinc-950 text-white px-2.5 py-1 font-bold">Date & Time:</span>
-              <span class="px-3 py-1 font-semibold bg-white">${inv.dateTime || generatedAt}</span>
+              <span class="bg-zinc-950 text-white px-2.5 py-1 font-bold">Invoice Date:</span>
+              <span id="invoiceSelectedDateText" class="px-3 py-1 font-semibold bg-white">${formatInvoiceDate(currentInvoiceDateValue)}</span>
             </div>
           </div>
           <div class="space-y-1.5 text-xs">
             <div class="flex items-center border border-zinc-400 rounded-md overflow-hidden">
               <span class="bg-zinc-950 text-white font-bold px-3 py-1.5 w-24 shrink-0">Name:</span>
-              <span class="px-3 py-1.5 font-bold text-sm text-zinc-900 flex-1">${inv.customer} ${inv.phone ? `(${inv.phone})` : ''}</span>
+              <span data-invoice-customer="${(inv.customer || 'Client').replace(/[^a-zA-Z0-9_-]+/g, '_')}" class="px-3 py-1.5 font-bold text-sm text-zinc-900 flex-1">${inv.customer} ${inv.phone ? `(${inv.phone})` : ''}</span>
             </div>
             <div class="flex items-center border border-zinc-400 rounded-md overflow-hidden">
               <span class="bg-zinc-950 text-white font-bold px-3 py-1.5 w-24 shrink-0">Address:</span>
-              <span class="px-3 py-1.5 text-zinc-800 flex-1">${inv.address || '—'} | ক্যাটাগরি: ${inv.category || 'অন্যান্য'}</span>
+              <span class="px-3 py-1.5 text-zinc-800 flex-1 whitespace-pre-line">${inv.address || '—'} | ক্যাটাগরি: ${inv.category || 'অন্যান্য'}</span>
             </div>
           </div>
           <div class="border border-amber-500 rounded-lg overflow-hidden">
@@ -887,16 +986,18 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
                 <tr style="background: linear-gradient(90deg, #ea580c, #b91c1c);" class="text-white font-bold">
                   <th class="p-2 w-10 text-center border-r border-amber-300/40">No:</th>
                   <th class="p-2 text-left border-r border-amber-300/40">Description</th>
-                  <th class="p-2 w-24 text-center border-r border-amber-300/40">Quantity</th>
-                  <th class="p-2 w-20 text-center border-r border-amber-300/40">Rate</th>
+                  <th class="p-2 w-12 text-center border-r border-amber-300/40">H (ft)</th>
+                  <th class="p-2 w-12 text-center border-r border-amber-300/40">W (ft)</th>
+                  <th class="p-2 w-16 text-center border-r border-amber-300/40">Sq.Ft</th>
+                  <th class="p-2 w-20 text-center border-r border-amber-300/40">Quantity</th>
                   <th class="p-2 w-24 text-right">Amount</th>
                 </tr>
               </thead>
               <tbody>
                 ${rowsHtml}
-                <tr class="border-t border-amber-300 bg-white font-semibold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right">পণ্যের মোট</td><td class="p-1.5 text-right text-zinc-900">৳ ${itemSubtotal.toLocaleString('en-US')}</td></tr>
-                <tr class="border-t border-amber-300 bg-white font-semibold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right">ডেলিভারী চার্জ</td><td class="p-1.5 text-right">৳ ${deliveryCharge.toLocaleString('en-US')}</td></tr>
-                <tr class="border-t-2 border-amber-500 bg-amber-50/70 font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-amber-800">মোট</td><td class="p-1.5 text-right text-zinc-950">৳ ${grandTotal.toLocaleString('en-US')}</td></tr>
+                <tr class="border-t border-amber-300 bg-white font-semibold"><td colspan="5" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right">পণ্যের মোট</td><td class="p-1.5 text-right text-zinc-900">৳ ${itemSubtotal.toLocaleString('en-US')}</td></tr>
+                <tr class="border-t border-amber-300 bg-white font-semibold"><td colspan="5" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right">ডেলিভারী চার্জ</td><td class="p-1.5 text-right">৳ ${deliveryCharge.toLocaleString('en-US')}</td></tr>
+                <tr class="border-t-2 border-amber-500 bg-amber-50/70 font-bold"><td colspan="5" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-amber-800">মোট</td><td class="p-1.5 text-right text-zinc-950">৳ ${grandTotal.toLocaleString('en-US')}</td></tr>
                 <tr class="border-t border-amber-300 bg-white font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-emerald-700">অগ্রিম</td><td class="p-1.5 text-right text-emerald-700">৳ ${advancePaid.toLocaleString('en-US')}</td></tr>
                 <tr class="border-t border-amber-300 bg-rose-50/50 font-bold"><td colspan="3" class="border-r border-amber-300 p-1.5"></td><td class="border-r border-amber-300 p-1.5 text-right text-rose-600">বাকী</td><td class="p-1.5 text-right text-rose-600">৳ ${dueAmount.toLocaleString('en-US')}</td></tr>
               </tbody>
@@ -935,7 +1036,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
         return `
           <tr>
             <td class="p-1.5 text-center text-zinc-400 font-bold">${idx + 1}</td>
-            <td class="p-1.5"><input type="text" value="${esc(r.desc)}" oninput="updateMemoRow('${prefix}', ${idx}, 'desc', this.value)" placeholder="পণ্যের নাম / বিবরণ" class="w-full p-1.5 rounded gold-input text-xs" /></td>
+            <td class="p-1.5"><textarea rows="2" oninput="updateMemoRow('${prefix}', ${idx}, 'desc', this.value)" placeholder="পণ্যের নাম / বিবরণ (একাধিক লাইন লিখতে Enter চাপুন)" class="w-full min-w-36 p-1.5 rounded gold-input text-xs resize-y leading-5">${esc(r.desc)}</textarea></td>
             <td class="p-1.5"><div class="flex gap-1"><input type="number" value="${r.qty}" oninput="updateMemoRow('${prefix}', ${idx}, 'qty', this.value)" class="w-14 p-1 rounded gold-input text-xs text-center" /><select onchange="updateMemoRow('${prefix}', ${idx}, 'unit', this.value)" class="w-16 p-1 rounded gold-input text-[10px]"><option ${r.unit==='ইঞ্চি'?'selected':''}>ইঞ্চি</option><option ${r.unit==='ফুট'?'selected':''}>ফুট</option><option ${r.unit==='বই'?'selected':''}>বই</option><option ${r.unit==='পিস'||!r.unit?'selected':''}>পিস</option></select></div></td>
             <td class="p-1.5"><input type="number" value="${r.rate}" oninput="updateMemoRow('${prefix}', ${idx}, 'rate', this.value)" class="w-full p-1.5 rounded gold-input text-xs text-center font-bold" /></td>
             <td class="p-1.5 text-right font-bold text-amber-300" id="${prefix}RowAmt_${idx}">৳ ${amt}</td>
@@ -965,7 +1066,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
     function renderDigitalRows() {
       $('digItemsBody').innerHTML = digRows.map((r, idx) => {
         const sq = Number(((r.w || 0) * (r.h || 0) * (r.pcs || 0)).toFixed(2));
-        const amt = Math.round(sq * (r.sellRate || 0));
+        const amt = Math.round(sq * (r.sellRate || 0) + Number(r.extraQty||0)*Number(r.extraRate||0));
         return `
           <tr>
             <td class="p-1.5 text-center text-zinc-400 font-bold">${idx + 1}</td>
@@ -975,18 +1076,19 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
             <td class="p-1.5"><input type="number" value="${r.pcs}" oninput="updateDigRow(${idx}, 'pcs', this.value)" class="w-full p-1.5 rounded gold-input text-xs text-center font-bold" /></td>
             <td class="p-1.5"><input type="number" step="0.5" value="${r.buyRate}" oninput="updateDigRow(${idx}, 'buyRate', this.value)" class="w-full p-1.5 rounded gold-input text-xs text-center font-bold" /></td>
             <td class="p-1.5"><input type="number" step="0.5" value="${r.sellRate}" oninput="updateDigRow(${idx}, 'sellRate', this.value)" class="w-full p-1.5 rounded gold-input text-xs text-center font-bold" /></td>
+            <td class="p-1.5"><select class="w-full p-1 rounded gold-input text-xs" onchange="updateDigRow(${idx}, 'extra', this.value)"><option value="" ${!r.extra?'selected':''}>নাই</option><option value="আইলেট" ${r.extra==='আইলেট'?'selected':''}>আইলেট</option><option value="পকেট" ${r.extra==='পকেট'?'selected':''}>পকেট</option><option value="পাইপ" ${r.extra==='পাইপ'?'selected':''}>পাইপ</option></select><input type="number" min="0" value="${r.extraQty||''}" placeholder="পরিমাণ" oninput="updateDigRow(${idx}, 'extraQty', this.value)" class="w-full mt-1 p-1 rounded gold-input text-xs"/><input type="number" min="0" value="${r.extraRate||''}" placeholder="দর" oninput="updateDigRow(${idx}, 'extraRate', this.value)" class="w-full mt-1 p-1 rounded gold-input text-xs"/></td>
             <td class="p-1.5 text-right font-bold text-amber-300" id="digRowAmt_${idx}">৳ ${amt}</td>
             <td class="p-1.5 text-center">${digRows.length > 1 ? `<button type="button" onclick="removeDigRow(${idx})" class="text-rose-400 font-bold">✕</button>` : ''}</td>
           </tr>`;
       }).join('');
       calcDigitalPreview();
     }
-    function addDigitalRow() { digRows.push({ desc: '', w: 5, h: 2, pcs: 1, buyRate: 14, sellRate: 22 }); renderDigitalRows(); }
+    function addDigitalRow() { digRows.push({ desc: '', w: 5, h: 2, pcs: 1, buyRate: 14, sellRate: 22, extra:'', extraQty:0, extraRate:0 }); renderDigitalRows(); }
     function removeDigRow(idx) { digRows.splice(idx, 1); renderDigitalRows(); }
     function updateDigRow(idx, field, val) {
-      digRows[idx][field] = field === 'desc' ? val : Number(val || 0);
+      digRows[idx][field] = ['desc','extra'].includes(field) ? val : Number(val || 0);
       const r = digRows[idx];
-      if ($(`digRowAmt_${idx}`)) $(`digRowAmt_${idx}`).innerText = '৳ ' + Math.round((r.w || 0) * (r.h || 0) * (r.pcs || 0) * (r.sellRate || 0));
+      if ($(`digRowAmt_${idx}`)) $(`digRowAmt_${idx}`).innerText = '৳ ' + Math.round((r.w || 0) * (r.h || 0) * (r.pcs || 0) * (r.sellRate || 0) + Number(r.extraQty||0)*Number(r.extraRate||0));
       calcDigitalPreview();
     }
 
@@ -1152,9 +1254,9 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
       if (!customer || !valid.length) return showToast('কাস্টমার ও আইটেমের বিবরণ দিন', 'error');
       let vt = 0, ct = 0;
       const memoItems = valid.map(r => {
-        const sq = Number(((r.w || 0) * (r.h || 0) * (r.pcs || 0)).toFixed(2)), buyAmt = Math.round(sq * (r.buyRate || 0)), sellAmt = Math.round(sq * (r.sellRate || 0));
+        const sq = Number(((r.w || 0) * (r.h || 0) * (r.pcs || 0)).toFixed(2)), extraAmt = Math.round(Number(r.extraQty||0)*Number(r.extraRate||0)), buyAmt = Math.round(sq * (r.buyRate || 0)) + extraAmt, sellAmt = Math.round(sq * (r.sellRate || 0)) + extraAmt;
         vt += buyAmt; ct += sellAmt;
-        return { desc: `${r.desc.trim()} (${r.w}×${r.h}ft × ${r.pcs}pc)`, qty: `${sq} Sq.Ft`, rate: r.sellRate, amount: sellAmt, raw: r };
+        return { desc: `${r.desc.trim()}${r.extra ? ' · '+r.extra : ''}`, h: Number(r.h)||0, w: Number(r.w)||0, pcs: Number(r.pcs)||1, sqFt: sq, qty: `${sq.toFixed(2)} Sq.Ft`, rate: `৳${r.sellRate}/Sq.Ft${r.extra ? ' + '+r.extra : ''}`, amount: sellAmt + Number(r.extraAmount||0), raw: r };
       });
       const delivery=Number($('digDeliveryCharge').value||0), category=$('digCategory').value; ct+=delivery; const vp = Number($('digBuyPaid').value || 0), cp = Number($('digSellPaid').value || 0), productSummary = memoItems.map(x => x.desc).join(', ');
       if (editingState.dig) {
@@ -1189,17 +1291,44 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
 
     function deleteItem(key, id) { setStore(key, getStore(key).filter(x => x.id !== id)); window.reloadAppStateFromStorage(); showToast('তথ্য মুছে ফেলা হয়েছে', 'info'); }
 
-    let vendorProductRows=[{name:'',price:0,qty:1,sqFt:0}],vendorPurchases=getStore('press_vendor_purchases'),editingVendorPurchaseId=null;
-    function addVendorProductRow(){vendorProductRows.push({name:'',price:0,qty:1,sqFt:0});renderVendorProductRows();}
-    function vendorProductAmount(r){const measure=Number(r.sqFt||0)>0?Number(r.sqFt):Number(r.qty||0);return Math.round(Number(r.price||0)*measure);}
-    function renderVendorProductRows(){const el=$('vendorProductRows');if(!el)return;el.innerHTML=vendorProductRows.map((r,i)=>`<tr class="border-t border-zinc-200"><td class="p-1">${i+1}</td><td class="p-1"><input class="gold-input rounded p-2 w-full" value="${esc(r.name)}" placeholder="পণ্যের নাম" oninput="vendorProductRows[${i}].name=this.value"></td><td class="p-1"><input type="number" min="0" class="gold-input rounded p-2 w-20" value="${r.price}" oninput="vendorProductRows[${i}].price=+this.value||0;renderVendorProductTotal()"></td><td class="p-1"><input type="number" min="0" class="gold-input rounded p-2 w-16" value="${r.qty}" oninput="vendorProductRows[${i}].qty=+this.value||0;renderVendorProductTotal()"></td><td class="p-1"><input type="number" min="0" step="0.01" class="gold-input rounded p-2 w-20" value="${r.sqFt||''}" placeholder="Sq.Ft" oninput="vendorProductRows[${i}].sqFt=+this.value||0;renderVendorProductTotal()"></td><td class="p-1 font-semibold">৳${vendorProductAmount(r)}</td><td><button onclick="vendorProductRows.splice(${i},1);if(!vendorProductRows.length)vendorProductRows.push({name:'',price:0,qty:1,sqFt:0});renderVendorProductRows()">×</button></td></tr>`).join('');renderVendorProductTotal();}
+    let vendorProductRows=[{name:'',unit:'পিস',qty:1,price:0}],vendorPurchases=getStore('press_vendor_purchases'),editingVendorPurchaseId=null;
+    function addVendorProductRow(){vendorProductRows.push({name:'',unit:'পিস',qty:1,price:0});renderVendorProductRows();}
+    function applyVendorRatePreset(value){
+      if(!value)return;
+      const [unit,name,price]=value.split('|');
+      let row=vendorProductRows.find(r=>!String(r.name||'').trim() && !Number(r.price||0));
+      if(!row){row={name:'',unit:'পিস',qty:1,price:0};vendorProductRows.push(row);}
+      row.name=name; row.unit=unit; row.qty=1; row.price=Number(price)||0;
+      renderVendorProductRows();
+      const preset=$('vendorRatePreset'); if(preset)preset.value='';
+    }
+    function vendorProductAmount(r){return Math.round(Number(r.price||0)*Number(r.qty||0));}
+    function renderVendorProductRows(){const el=$('vendorProductRows');if(!el)return;el.innerHTML=vendorProductRows.map((r,i)=>`<tr class="border-t border-zinc-200 align-top"><td class="p-1">${i+1}</td><td class="p-1"><input class="gold-input rounded p-2 w-36" value="${esc(r.name)}" placeholder="কাজ / পণ্যের নাম" oninput="vendorProductRows[${i}].name=this.value"></td><td class="p-1"><select class="gold-input rounded p-2 w-24" onchange="vendorProductRows[${i}].unit=this.value;renderVendorProductTotal()"><option value="ইঞ্চি" ${r.unit==='ইঞ্চি'?'selected':''}>ইঞ্চি</option><option value="পিস" ${(!r.unit||r.unit==='পিস')?'selected':''}>পিস</option><option value="বই" ${r.unit==='বই'?'selected':''}>বই</option><option value="অন্যান্য" ${r.unit==='অন্যান্য'?'selected':''}>অন্যান্য</option></select></td><td class="p-1"><input type="number" min="0" step="0.01" class="gold-input rounded p-2 w-20" value="${r.qty??1}" placeholder="পরিমাণ" oninput="vendorProductRows[${i}].qty=+this.value||0;renderVendorProductTotal()"></td><td class="p-1"><input type="number" min="0" step="0.01" class="gold-input rounded p-2 w-20" value="${r.price||''}" placeholder="দর" oninput="vendorProductRows[${i}].price=+this.value||0;renderVendorProductTotal()"></td><td class="p-1 font-semibold">৳${vendorProductAmount(r)}</td><td class="p-1"><button onclick="vendorProductRows.splice(${i},1);if(!vendorProductRows.length)vendorProductRows.push({name:'',unit:'পিস',qty:1,price:0});renderVendorProductRows()">×</button></td></tr>`).join('');renderVendorProductTotal();}
     function renderVendorProductTotal(){if($('vendorPurchaseTotal'))$('vendorPurchaseTotal').innerText=Math.round(vendorProductRows.reduce((s,r)=>s+vendorProductAmount(r),0));}
-    function resetVendorPurchaseForm(){editingVendorPurchaseId=null;$('vendorName').value='';$('vendorDate').value='';vendorProductRows=[{name:'',price:0,qty:1,sqFt:0}];$('vendorPurchaseSaveBtn').innerText='ভেন্ডর হিসাব সেভ করুন';$('vendorPurchaseCancelBtn').classList.add('hidden');renderVendorProductRows();}
+    function resetVendorPurchaseForm(){editingVendorPurchaseId=null;$('vendorName').value='';$('vendorDate').value='';vendorProductRows=[{name:'',unit:'পিস',qty:1,price:0}];$('vendorPurchaseSaveBtn').innerText='ভেন্ডর হিসাব সেভ করুন';$('vendorPurchaseCancelBtn').classList.add('hidden');renderVendorProductRows();}
     function saveVendorPurchase(){const items=vendorProductRows.filter(r=>r.name.trim()).map(r=>({...r,amount:vendorProductAmount(r)}));if(!items.length)return showToast('পণ্যের নাম লিখুন','error');const record={vendor:$('vendorName').value.trim(),date:$('vendorDate').value||getTodayISO(),items,total:items.reduce((s,r)=>s+r.amount,0)};if(editingVendorPurchaseId){vendorPurchases=vendorPurchases.map(v=>v.id===editingVendorPurchaseId?{...v,...record}:v);showToast('ভেন্ডর হিসাব আপডেট হয়েছে');}else{vendorPurchases.unshift({id:Date.now(),...record});showToast('ভেন্ডর হিসাব সেভ হয়েছে');}setStore('press_vendor_purchases',vendorPurchases);resetVendorPurchaseForm();renderVendorPurchaseList();}
-    function editVendorPurchase(id){const v=vendorPurchases.find(x=>x.id===id);if(!v)return;editingVendorPurchaseId=id;$('vendorName').value=v.vendor||'';$('vendorDate').value=v.date||getTodayISO();vendorProductRows=(v.items||[]).map(x=>({name:x.name||'',price:Number(x.price||0),qty:Number(x.qty||1),sqFt:Number(x.sqFt||0)}));if(!vendorProductRows.length)vendorProductRows=[{name:'',price:0,qty:1,sqFt:0}];$('vendorPurchaseSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('vendorPurchaseCancelBtn').classList.remove('hidden');renderVendorProductRows();$('section-vendor').scrollIntoView({behavior:'smooth',block:'start'});}
+    function editVendorPurchase(id){const v=vendorPurchases.find(x=>x.id===id);if(!v)return;editingVendorPurchaseId=id;$('vendorName').value=v.vendor||'';$('vendorDate').value=v.date||getTodayISO();vendorProductRows=(v.items||[]).map(x=>({name:x.name||'',unit:x.unit||'পিস',qty:Number(x.qty||1),price:Number(x.price||0)}));if(!vendorProductRows.length)vendorProductRows=[{name:'',unit:'পিস',qty:1,price:0}];$('vendorPurchaseSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('vendorPurchaseCancelBtn').classList.remove('hidden');renderVendorProductRows();$('privateOffsetVendorPanel').scrollIntoView({behavior:'smooth',block:'start'});}
     function deleteVendorPurchase(id){const v=vendorPurchases.find(x=>x.id===id);if(!v)return;openCustomModal({title:'ভেন্ডর হিসাব মুছে ফেলুন',message:`<b>${esc(v.vendor||'ভেন্ডর')}</b> · ৳${v.total}<br>এই হিসাবটি মুছে ফেলতে চান?`,confirmText:'হ্যাঁ, মুছে ফেলুন',onConfirm:()=>{vendorPurchases=vendorPurchases.filter(x=>x.id!==id);setStore('press_vendor_purchases',vendorPurchases);if(editingVendorPurchaseId===id)resetVendorPurchaseForm();closeCustomModal();renderVendorPurchaseList();showToast('ভেন্ডর হিসাব মুছে ফেলা হয়েছে','info');}});}
-    function renderVendorPurchaseList(){const el=$('vendorPurchaseList');if(!el)return;el.innerHTML=vendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div class="min-w-0"><b>${esc(v.vendor||'ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' × '+x.qty+(Number(x.sqFt||0)>0?' · '+x.sqFt+' Sq.Ft':'')).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editVendorPurchase(${v.id})" title="এডিট" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteVendorPurchase(${v.id})" title="ডিলেট" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ভেন্ডর হিসাব নেই</p>';}
-    // ৩. বকেয়া লেজার
+    function renderVendorPurchaseList(){const el=$('vendorPurchaseList');if(!el)return;el.innerHTML=vendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div class="min-w-0"><b>${esc(v.vendor||'ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' · '+(x.qty||1)+' '+(x.unit||((Number(x.sqFt||0)>0)?'Sq.Ft':'পিস'))).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editVendorPurchase(${v.id})" title="এডিট" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteVendorPurchase(${v.id})" title="ডিলেট" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ভেন্ডর হিসাব নেই</p>';}
+    let digitalVendorRows=[{name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0}],digitalVendorPurchases=getStore('press_digital_vendor_purchases'),editingDigitalVendorPurchaseId=null;
+    function switchPrivateVendor(which){
+      document.querySelectorAll('.vendor-private-panel').forEach(el=>el.classList.add('hidden'));
+      $(which==='offset'?'privateOffsetVendorPanel':'privateDigitalVendorPanel').classList.remove('hidden');
+      $('privateVendorTabOffset').className='px-4 py-2 rounded-full text-xs font-bold '+(which==='offset'?'bg-blue-600 text-white':'bg-zinc-200 text-zinc-700');
+      $('privateVendorTabDigital').className='px-4 py-2 rounded-full text-xs font-bold '+(which==='digital'?'bg-blue-600 text-white':'bg-zinc-200 text-zinc-700');
+    }
+    function addDigitalVendorProductRow(){digitalVendorRows.push({name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0});renderDigitalVendorRows();}
+    function digitalVendorProductArea(r){return (Number(r.w)||0)*(Number(r.h)||0)*(Number(r.pcs)||0);}
+    function digitalVendorProductAmount(r){const area=digitalVendorProductArea(r);return Math.round(area*Number(r.rate||0)+(Number(r.extraQty||0)*Number(r.extraRate||0)));}
+    function renderDigitalVendorRows(){const el=$('digitalVendorProductRows');if(!el)return;el.innerHTML=digitalVendorRows.map((r,i)=>{const area=digitalVendorProductArea(r);return `<tr class="border-t border-zinc-200 align-top"><td class="p-1">${i+1}</td><td class="p-1"><input class="gold-input rounded p-2 w-28" value="${esc(r.name)}" placeholder="পণ্যের নাম" oninput="digitalVendorRows[${i}].name=this.value"></td><td class="p-1"><input type="number" min="0" step="0.1" class="gold-input rounded p-2 w-16" value="${r.w||''}" placeholder="W ft" oninput="digitalVendorRows[${i}].w=+this.value||0;renderDigitalVendorRows()"></td><td class="p-1"><input type="number" min="0" step="0.1" class="gold-input rounded p-2 w-16" value="${r.h||''}" placeholder="H ft" oninput="digitalVendorRows[${i}].h=+this.value||0;renderDigitalVendorRows()"></td><td class="p-1"><input type="number" min="1" step="1" class="gold-input rounded p-2 w-14" value="${r.pcs||1}" placeholder="পিস" title="কাজের পিস সংখ্যা" oninput="digitalVendorRows[${i}].pcs=Math.max(1,parseInt(this.value)||1);renderDigitalVendorRows()"></td><td class="p-1 text-center font-semibold">${area.toFixed(2)}</td><td class="p-1"><input type="number" min="0" step="0.5" class="gold-input rounded p-2 w-20" value="${r.rate||''}" placeholder="৳/Sq.Ft" oninput="digitalVendorRows[${i}].rate=+this.value||0;renderDigitalVendorTotal()"></td><td class="p-1"><select class="gold-input rounded p-2 w-24" onchange="digitalVendorRows[${i}].extra=this.value;renderDigitalVendorTotal()"><option value="" ${!r.extra?'selected':''}>নাই</option><option value="আইলেট" ${r.extra==='আইলেট'?'selected':''}>আইলেট</option><option value="পকেট" ${r.extra==='পকেট'?'selected':''}>পকেট</option><option value="পাইপ" ${r.extra==='পাইপ'?'selected':''}>পাইপ</option></select><input type="number" min="0" class="gold-input rounded p-1 mt-1 w-24" value="${r.extraQty||''}" placeholder="পরিমাণ" oninput="digitalVendorRows[${i}].extraQty=+this.value||0;renderDigitalVendorTotal()"><input type="number" min="0" class="gold-input rounded p-1 mt-1 w-24" value="${r.extraRate||''}" placeholder="দর" oninput="digitalVendorRows[${i}].extraRate=+this.value||0;renderDigitalVendorTotal()"></td><td class="p-1 font-semibold">৳${digitalVendorProductAmount(r)}</td><td class="p-1"><button onclick="digitalVendorRows.splice(${i},1);if(!digitalVendorRows.length)digitalVendorRows.push({name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0});renderDigitalVendorRows()">×</button></td></tr>`}).join('');renderDigitalVendorTotal();}
+    function renderDigitalVendorTotal(){if($('digitalVendorPurchaseTotal'))$('digitalVendorPurchaseTotal').innerText=Math.round(digitalVendorRows.reduce((a,r)=>a+digitalVendorProductAmount(r),0));}
+    function resetDigitalVendorForm(){editingDigitalVendorPurchaseId=null;$('digitalVendorName').value='';$('digitalVendorDate').value='';digitalVendorRows=[{name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0}];$('digitalVendorSaveBtn').innerText='ডিজিটাল ভেন্ডর হিসাব সেভ করুন';$('digitalVendorCancelBtn').classList.add('hidden');renderDigitalVendorRows();}
+    function saveDigitalVendorPurchase(){const items=digitalVendorRows.filter(r=>r.name.trim()).map(r=>({...r,pcs:Math.max(1,Number(r.pcs)||1),sqFt:digitalVendorProductArea(r),amount:digitalVendorProductAmount(r)}));if(!items.length)return showToast('পণ্যের নাম লিখুন','error');const rec={vendor:$('digitalVendorName').value.trim(),date:$('digitalVendorDate').value||getTodayISO(),items,total:items.reduce((a,r)=>a+r.amount,0)};if(editingDigitalVendorPurchaseId){digitalVendorPurchases=digitalVendorPurchases.map(v=>v.id===editingDigitalVendorPurchaseId?{...v,...rec}:v);showToast('ডিজিটাল ভেন্ডর হিসাব আপডেট হয়েছে');}else{digitalVendorPurchases.unshift({id:Date.now(),...rec});showToast('ডিজিটাল ভেন্ডর হিসাব সেভ হয়েছে');}setStore('press_digital_vendor_purchases',digitalVendorPurchases);resetDigitalVendorForm();renderDigitalVendorPurchaseList();}
+    function editDigitalVendorPurchase(id){const v=digitalVendorPurchases.find(x=>x.id===id);if(!v)return;editingDigitalVendorPurchaseId=id;$('digitalVendorName').value=v.vendor||'';$('digitalVendorDate').value=v.date||getTodayISO();digitalVendorRows=(v.items||[]).map(x=>({name:x.name||'',w:Number(x.w||0),h:Number(x.h||0),pcs:Number(x.pcs||1),sqFt:Number(x.sqFt||0),rate:Number(x.rate||x.price||0),extra:x.extra||'',extraQty:Number(x.extraQty||0),extraRate:Number(x.extraRate||0)}));if(!digitalVendorRows.length)digitalVendorRows=[{name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0}];$('digitalVendorSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('digitalVendorCancelBtn').classList.remove('hidden');renderDigitalVendorRows();}
+    function deleteDigitalVendorPurchase(id){const v=digitalVendorPurchases.find(x=>x.id===id);if(!v)return;openCustomModal({title:'ডিজিটাল ভেন্ডর হিসাব মুছে ফেলুন',message:`<b>${esc(v.vendor||'ডিজিটাল ভেন্ডর')}</b> · ৳${v.total}<br>এই হিসাবটি মুছে ফেলতে চান?`,confirmText:'হ্যাঁ, মুছে ফেলুন',onConfirm:()=>{digitalVendorPurchases=digitalVendorPurchases.filter(x=>x.id!==id);setStore('press_digital_vendor_purchases',digitalVendorPurchases);if(editingDigitalVendorPurchaseId===id)resetDigitalVendorForm();closeCustomModal();renderDigitalVendorPurchaseList();showToast('ডিজিটাল ভেন্ডর হিসাব মুছে ফেলা হয়েছে','info');}});}
+    function renderDigitalVendorPurchaseList(){const el=$('digitalVendorPurchaseList');if(!el)return;el.innerHTML=digitalVendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div><b>${esc(v.vendor||'ডিজিটাল ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' · '+(x.w||0)+'×'+(x.h||0)+' ft · '+Number(x.sqFt||0).toFixed(2)+' Sq.Ft'+(x.extra?' · '+x.extra:'')).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editDigitalVendorPurchase(${v.id})" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteDigitalVendorPurchase(${v.id})" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ডিজিটাল ভেন্ডর হিসাব নেই</p>';}
+
+        // ৩. বকেয়া লেজার
     function renderDueLedger() {
       const custDues = [
         ...inhouseOrders.filter(o => o.customerDue > 0).map(o => ({ src: 'inhouse', id: o.id, name: o.customer, item: o.product, due: o.customerDue })),
@@ -1264,6 +1393,10 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
       });
     }
 
+    // বেতন জমার প্রতিটি কিস্তি তারিখসহ সংরক্ষণ; মাসের সপ্তাহ স্বয়ংক্রিয়ভাবে নির্ধারণ
+    function salaryWeekInfo(isoDate){const d=new Date((isoDate||getTodayISO())+'T12:00:00');const first=new Date(d.getFullYear(),d.getMonth(),1);const week=Math.ceil((d.getDate()+first.getDay())/7);return {week,day:d.toLocaleDateString('bn-BD',{weekday:'long'}),date:formatBanglaDateOnly(isoDate||getTodayISO())};}
+    function salaryPaymentsOf(s){if(Array.isArray(s.payments))return s.payments;const oldPaid=Number(s.paid!==undefined?s.paid:s.amount)||0;return oldPaid>0?[{date:s.isoDate||getTodayISO(),amount:oldPaid}]:[];}
+    function salaryPaidTotal(s){return salaryPaymentsOf(s).reduce((a,p)=>a+(Number(p.amount)||0),0);}
     // ৪. স্টাফ বেতন, বোনাস, জমা ও বকেয়া
     let salaryEntryRows = [{ date: getTodayISO(), name: '', mode: 'সাপ্তাহিক বেতন', base: 0, bonus: 0, paid: 0 }];
     function renderSalaryEntryRows() {
@@ -1273,7 +1406,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
         return `
           <tr>
             <td class="p-1.5 text-center text-zinc-400 font-bold">${idx + 1}</td>
-            <td class="p-1.5"><input type="date" value="${r.date}" oninput="updateSalRow(${idx}, 'date', this.value)" class="w-full p-1.5 rounded gold-input text-xs" /></td>
+            <td class="p-1.5"><input type="date" value="${r.date}" oninput="updateSalRow(${idx}, 'date', this.value)" class="w-full p-1.5 rounded gold-input text-xs" /><span class="block text-[10px] text-emerald-500 mt-1">সপ্তাহ ${salaryWeekInfo(r.date).week} · ${salaryWeekInfo(r.date).day}</span></td>
             <td class="p-1.5"><input type="text" value="${esc(r.name)}" oninput="updateSalRow(${idx}, 'name', this.value)" placeholder="স্টাফের নাম" class="w-full p-1.5 rounded gold-input text-xs font-semibold" /></td>
             <td class="p-1.5">
               <select onchange="updateSalRow(${idx}, 'mode', this.value)" class="w-full p-1.5 rounded gold-input text-xs">
@@ -1289,6 +1422,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
           </tr>`;
       }).join('');
       updateSalaryPreviewSummary();
+      const guide=$('salaryWeekPreview');if(guide){const wi=salaryWeekInfo(salaryEntryRows[0]?.date||getTodayISO());guide.innerText=`নির্বাচিত তারিখের হিসাব: মাসের ${wi.week}তম সপ্তাহ · ${wi.day}`;}
     }
     function addSalaryRow() { salaryEntryRows.push({ date: getTodayISO(), name: '', mode: 'সাপ্তাহিক বেতন', base: 0, bonus: 0, paid: 0 }); renderSalaryEntryRows(); }
     function removeSalaryRow(idx) { salaryEntryRows.splice(idx, 1); renderSalaryEntryRows(); }
@@ -1312,13 +1446,14 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
       const valid = salaryEntryRows.filter(r => r.name.trim() && ((r.base || 0) + (r.bonus || 0) > 0));
       if (!valid.length) return showToast('স্টাফের নাম এবং বেতন বা বোনাসের পরিমাণ দিন', 'error');
       if (editingState.sal) {
-        const r = valid[0], total = (r.base || 0) + (r.bonus || 0), paid = r.paid || 0;
-        staffSalaries = staffSalaries.map(s => s.id === editingState.sal ? { ...s, isoDate: r.date || getTodayISO(), staffName: r.name.trim(), mode: r.mode, base: r.base || 0, bonus: r.bonus || 0, amount: total, paid, due: Math.max(0, total - paid), payDateBangla: formatBanglaDateOnly(r.date || getTodayISO()) } : s);
+        const r = valid[0], total = (r.base || 0) + (r.bonus || 0);
+        staffSalaries = staffSalaries.map(s => {if(s.id!==editingState.sal)return s;let payments=salaryPaymentsOf(s);let paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);if(!Array.isArray(s.payments)&&Number(r.paid||0)!==paid){payments=Number(r.paid||0)>0?[{date:r.date||getTodayISO(),amount:Number(r.paid||0)}]:[];paid=Number(r.paid||0);}return {...s,isoDate:r.date||getTodayISO(),staffName:r.name.trim(),mode:r.mode,base:r.base||0,bonus:r.bonus||0,amount:total,paid,payments,due:Math.max(0,total-paid),payDateBangla:formatBanglaDateOnly(r.date||getTodayISO())};});
         showToast('বেতনের তথ্য আপডেট হয়েছে');
       } else {
         valid.forEach((r, i) => {
           const total = (r.base || 0) + (r.bonus || 0), paid = r.paid || 0, dt = r.date || getTodayISO();
-          staffSalaries.unshift({ id: Date.now() + i, isoDate: dt, staffName: r.name.trim(), mode: r.mode, base: r.base || 0, bonus: r.bonus || 0, amount: total, paid, due: Math.max(0, total - paid), payDateBangla: formatBanglaDateOnly(dt) });
+          const payments = paid > 0 ? [{date:dt,amount:paid}] : [];
+          staffSalaries.unshift({ id: Date.now() + i, isoDate: dt, staffName: r.name.trim(), mode: r.mode, base: r.base || 0, bonus: r.bonus || 0, amount: total, paid, payments, due: Math.max(0, total - paid), payDateBangla: formatBanglaDateOnly(dt) });
         });
         showToast(`${valid.length}টি বেতন হিসাব সেভ হয়েছে`);
       }
@@ -1327,42 +1462,44 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
     function editStaffSalary(id) {
       const s = staffSalaries.find(x => x.id === id); if (!s) return;
       switchTab('salary'); editingState.sal = id;
-      salaryEntryRows = [{ date: s.isoDate || getTodayISO(), name: s.staffName, mode: s.mode || 'সাপ্তাহিক বেতন', base: s.base !== undefined ? s.base : s.amount, bonus: s.bonus || 0, paid: s.paid !== undefined ? s.paid : s.amount }];
+      salaryEntryRows = [{ date: s.isoDate || getTodayISO(), name: s.staffName, mode: s.mode || 'সাপ্তাহিক বেতন', base: s.base !== undefined ? s.base : s.amount, bonus: s.bonus || 0, paid: salaryPaidTotal(s) }];
       $('salFormTitle').innerText = '✏️ বেতন এডিট: ' + s.staffName; $('salSaveBtn').innerText = '✓ পরিবর্তন সেভ করুন';
       $('salCancelEditBtn').classList.remove('hidden'); $('addSalaryRowBtn').classList.add('hidden'); renderSalaryEntryRows();
     }
     function paySalaryDue(id, maxDue, name) {
       openCustomModal({
-        title: 'বকেয়া বেতন পরিশোধ', message: `<b>${name}</b>-এর বকেয়া বেতন ৳${maxDue}। কত পরিশোধ করছেন?`, showInput: true, defaultValue: maxDue,
+        title: 'বেতন কিস্তি জমা', message: `<b>${name}</b>-এর বকেয়া ৳${maxDue}। আজ কত টাকা জমা দিচ্ছেন?`, showInput: true, defaultValue: maxDue,
         onConfirm: val => {
-          const amt = Number(val); if (amt <= 0 || amt > maxDue) return showToast('সঠিক পরিমাণ দিন', 'error');
-          staffSalaries = staffSalaries.map(s => {
-            if (s.id === id) { const curPaid = s.paid !== undefined ? s.paid : s.amount; const newPaid = curPaid + amt; return { ...s, paid: newPaid, due: Math.max(0, s.amount - newPaid) }; }
-            return s;
-          });
-          setStore('press_staff_salaries', staffSalaries); closeCustomModal(); renderStaffSalary(); showToast(`৳${amt} বকেয়া বেতন পরিশোধ হয়েছে`);
+          const amt=Number(val);if(amt<=0||amt>maxDue)return showToast('সঠিক পরিমাণ দিন','error');
+          const paymentDate=getTodayISO();
+          staffSalaries=staffSalaries.map(s=>{if(s.id!==id)return s;const payments=salaryPaymentsOf(s);payments.push({date:paymentDate,amount:amt});const newPaid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {...s,payments,paid:newPaid,due:Math.max(0,s.amount-newPaid)};});
+          setStore('press_staff_salaries',staffSalaries);closeCustomModal();renderStaffSalary();showToast(`৳${amt} কিস্তি জমা হয়েছে`);
         }
       });
     }
     function renderStaffSalary() {
-      $('totalSalaryGrossCard').innerText = '৳ ' + staffSalaries.reduce((a, b) => a + (b.amount || 0), 0);
-      $('totalSalaryPaidCard').innerText = '৳ ' + staffSalaries.reduce((a, b) => a + (b.paid !== undefined ? b.paid : b.amount), 0);
-      $('totalSalaryDueCard').innerText = '৳ ' + staffSalaries.reduce((a, b) => a + (b.due || 0), 0);
-      $('totalSalaryBonusCard').innerText = '৳ ' + staffSalaries.reduce((a, b) => a + (b.bonus || 0), 0);
-      $('staffSalaryListContainer').innerHTML = staffSalaries.map(s => {
-        const base = s.base !== undefined ? s.base : s.amount, bonus = s.bonus || 0, paid = s.paid !== undefined ? s.paid : s.amount, due = s.due || 0;
-        return `
-          <div class="p-3 border border-zinc-800 rounded-xl flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs bg-zinc-900/70">
-            <div><p class="font-bold text-sm text-zinc-100">${s.staffName} <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">${s.mode}</span></p><p class="text-zinc-400">মূল বেতন: ৳${base} ${bonus > 0 ? `• <span class="text-amber-300">বোনাস: +৳${bonus}</span>` : ''} • 📅 ${s.payDateBangla}</p></div>
+      $('totalSalaryGrossCard').innerText='৳ '+staffSalaries.reduce((a,b)=>a+(b.amount||0),0);
+      $('totalSalaryPaidCard').innerText='৳ '+staffSalaries.reduce((a,b)=>a+salaryPaidTotal(b),0);
+      $('totalSalaryDueCard').innerText='৳ '+staffSalaries.reduce((a,b)=>a+(b.due||0),0);
+      $('totalSalaryBonusCard').innerText='৳ '+staffSalaries.reduce((a,b)=>a+(b.bonus||0),0);
+      $('staffSalaryListContainer').innerHTML=staffSalaries.map(s=>{
+        const base=s.base!==undefined?s.base:s.amount,bonus=s.bonus||0,paid=salaryPaidTotal(s),due=Math.max(0,s.amount-paid),payments=salaryPaymentsOf(s);
+        const history=payments.map((p,i)=>{const wi=salaryWeekInfo(p.date);return `<span class="inline-block mr-1 mb-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 text-[10px] text-emerald-300">কিস্তি ${i+1} · মাসের ${wi.week}তম সপ্তাহ · ${wi.day}, ${wi.date}: ৳${Number(p.amount)||0}</span>`;}).join('');
+        return `<div class="p-3 border border-zinc-800 rounded-xl flex flex-col gap-2 text-xs bg-zinc-900/70">
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+            <div><p class="font-bold text-sm text-zinc-100">${s.staffName} <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">${s.mode}</span></p><p class="text-zinc-400">মূল বেতন: ৳${base} ${bonus>0?`• <span class="text-amber-300">বোনাস: +৳${bonus}</span>`:''} • 📅 ${s.payDateBangla}</p></div>
             <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
-              <div class="sm:text-right mr-1"><p>মোট: <b>৳${s.amount}</b> | জমা: <span class="text-emerald-400">৳${paid}</span></p>${due > 0 ? `<p class="text-rose-400 font-bold">বকেয়া: ৳${due}</p>` : `<p class="text-emerald-400 text-[11px]">✓ পরিশোধিত</p>`}</div>
-              ${due > 0 ? `<button onclick="paySalaryDue(${s.id}, ${due}, '${esc(s.staffName)}')" class="bg-emerald-600 text-white px-2 py-1.5 rounded font-bold">+ জমা</button>` : ''}
+              <div class="sm:text-right mr-1"><p>মোট: <b>৳${s.amount}</b> | জমা: <span class="text-emerald-400">৳${paid}</span></p>${due>0?`<p class="text-rose-400 font-bold">বকেয়া: ৳${due}</p>`:`<p class="text-emerald-400 text-[11px]">✓ পরিশোধিত</p>`}</div>
+              ${due>0?`<button onclick="paySalaryDue(${s.id}, ${due}, '${esc(s.staffName)}')" class="bg-emerald-600 text-white px-2 py-1.5 rounded font-bold">+ কিস্তি জমা</button>`:''}
               <button onclick="editStaffSalary(${s.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded font-bold">✏️</button>
               <button onclick="deleteItem('press_staff_salaries', ${s.id})" class="text-rose-400 font-bold px-1">✕</button>
             </div>
-          </div>`;
-      }).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো বেতন এন্ট্রি নেই</p>';
+          </div>
+          ${history?`<div class="border-t border-zinc-800 pt-2"><p class="text-[10px] text-zinc-400 mb-1">জমার হিসাব · মোট ${payments.length} কিস্তি</p><div>${history}</div></div>`:''}
+        </div>`;
+      }).join('')||'<p class="text-xs text-zinc-500 text-center py-4">কোনো বেতন এন্ট্রি নেই</p>';
     }
+
 
     // ৫. দৈনিক নাস্তা
     $('nastaSelectedDate').value = getTodayISO();
@@ -1682,7 +1819,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
       const isEntity = Boolean(s.entityName);
       const periodTag = summaryMode === 'date' ? $('searchDateInput').value : (summaryMode === 'month' ? $('searchMonthInput').value : 'All_Dates');
       const safeName = isEntity ? `${s.entityName.replace(/\s+/g, '_')}_${periodTag}` : periodTag;
-      $('pdfModalHeaderLabel').innerText = isEntity ? `🧾 RS VISUALS — ${s.entityName} Statement` : '📊 RS VISUALS — Accounts Summary';
+      $('invoiceDatePickerBar')?.classList.add('hidden'); $('pdfModalHeaderLabel').innerText = isEntity ? `🧾 RS VISUALS — ${s.entityName} Statement` : '📊 RS VISUALS — Accounts Summary';
       currentInvoiceFilename = `RS_Visuals_${safeName}_Statement_${getTodayISO()}.pdf`;
 
       $('invoicePrintArea').innerHTML = `
@@ -1898,7 +2035,7 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
       const isEntity = Boolean(s.entityName);
       const periodTag = persFilterMode === 'date' ? $('persSearchDateInput').value : (persFilterMode === 'month' ? $('persSearchMonthInput').value : 'All_Dates');
       const safeName = isEntity ? `${s.entityName.replace(/\s+/g, '_')}_${periodTag}` : periodTag;
-      $('pdfModalHeaderLabel').innerText = isEntity ? `🧾 RS VISUALS — ${s.entityName} Personal Statement` : '📊 RS VISUALS — Personal Statement';
+      $('invoiceDatePickerBar')?.classList.add('hidden'); $('pdfModalHeaderLabel').innerText = isEntity ? `🧾 RS VISUALS — ${s.entityName} Personal Statement` : '📊 RS VISUALS — Personal Statement';
       currentInvoiceFilename = `RS_Visuals_Personal_${safeName}_${getTodayISO()}.pdf`;
 
       $('invoicePrintArea').innerHTML = `
@@ -1955,14 +2092,14 @@ body.dark-mode .text-zinc-100,body.dark-mode .text-zinc-200{color:#f4f4f5!import
     }
 
     // ইনিশিয়াল রেন্ডার
-    renderMemoRows('in'); renderMemoRows('ven'); renderVendorProductRows(); renderVendorPurchaseList(); renderMemoRows('pers'); renderDigitalRows(); renderSalaryEntryRows();
+    renderMemoRows('in'); renderMemoRows('ven'); renderVendorProductRows(); renderVendorPurchaseList(); renderDigitalVendorRows(); renderDigitalVendorPurchaseList(); switchPrivateVendor('offset'); renderMemoRows('pers'); renderDigitalRows(); renderSalaryEntryRows();
     window.reloadAppStateFromStorage = function() {
       inhouseOrders = getStore('press_inhouse_orders'); vendorPressOrders = getStore('press_vendor_orders');
-      digitalOrders = getStore('press_digital_orders'); staffSalaries = getStore('press_staff_salaries');
+      digitalOrders = getStore('press_digital_orders'); digitalVendorPurchases = getStore('press_digital_vendor_purchases'); staffSalaries = getStore('press_staff_salaries');
       detailedNastaList = getStore('press_detailed_nasta'); teaShopPrevDues = getStore('press_tea_prev_dues');
       machineJobs = getStore('press_jobs'); personalOrders = getStore('personal_desk_orders');
       calcInhousePreview(); renderInhouseOrders(); calcVendorPreview(); renderVendorOrders();
-      calcDigitalPreview(); renderDigitalOrders(); renderDueLedger(); renderStaffSalary();
+      calcDigitalPreview(); renderDigitalOrders(); renderDigitalVendorPurchaseList(); renderDueLedger(); renderStaffSalary();
       renderAllNasta(); renderJobs(); renderPersonalOrders(); runGlobalSearch();
     };
     window.reloadAppStateFromStorage();
