@@ -1173,6 +1173,19 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
 @media(max-width:640px){#pressWorkspace #invoiceArchiveList .rs-invoice-record>div:last-child{width:100%;justify-content:space-between}#pressWorkspace #invoiceArchiveList .rs-invoice-record .text-right{min-width:0}}
 </style>
 
+
+<style>
+#rsIdleLockOverlay{background:rgba(3,12,25,.96)}
+#rsIdleLockOverlay input{color-scheme:dark}
+#rsIdleLockOverlay form{box-shadow:0 24px 90px rgba(0,0,0,.48)}
+@media(max-width:520px){#manualAppLockBtn{font-size:10px;padding:6px 8px}}
+#workspaceBtn-private{display:none!important}
+.app-sidebar .sidebar-link[data-group="private"]{display:none!important}
+.app-sidebar .sidebar-link[onclick*="openSidebarSection('private'"]{display:none!important}
+body:not(.private-workspace-open) #workspaceToggleBtn{display:none!important}
+body.private-workspace-open #workspaceToggleBtn{display:inline-flex!important}
+</style>
+
 </head>
 <body class="pb-24 md:pb-12 selection:bg-amber-500 selection:text-black">
 
@@ -1265,7 +1278,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="toggleAppSidebar()" id="mobileMenuBtn" class="md:hidden bg-white/10 text-current border border-current/15 px-2.5 py-1.5 rounded-full text-xs font-bold" aria-label="Open navigation">☰</button>
-        <button id="languageToggleBtn" class="language-switch" title="Change language" type="button" onclick="setAppLanguage(appLanguage==='bn'?'en':'bn')"><span class="lang-option lang-inactive">EN</span><span class="lang-divider"></span><span class="lang-option">বাংলা</span></button><button onclick="toggleTheme()" id="themeToggleBtn" class="bg-white/10 text-current border border-current/15 px-2.5 py-1.5 rounded-full text-xs font-bold">🌙</button><button onclick="handleWorkspaceToggle()" id="workspaceToggleBtn" class="gold-gradient text-black px-3 py-1.5 rounded-full text-xs font-bold shadow-md">🔒 প্রাইভেট</button>
+        <button id="languageToggleBtn" class="language-switch" title="Change language" type="button" onclick="setAppLanguage(appLanguage==='bn'?'en':'bn')"><span class="lang-option lang-inactive">EN</span><span class="lang-divider"></span><span class="lang-option">বাংলা</span></button><button onclick="toggleTheme()" id="themeToggleBtn" class="bg-white/10 text-current border border-current/15 px-2.5 py-1.5 rounded-full text-xs font-bold">🌙</button><button id="manualAppLockBtn" type="button" onclick="window.lockMainAppManually()" class="bg-slate-900/80 text-white border border-cyan-400/40 px-2.5 py-1.5 rounded-full text-xs font-bold">🔒 Lock</button><button onclick="handleWorkspaceToggle()" id="workspaceToggleBtn" class="gold-gradient text-black px-3 py-1.5 rounded-full text-xs font-bold shadow-md">🔒 প্রাইভেট</button>
         <button onclick="handleFirebaseLogout()" class="bg-zinc-900 text-rose-400 border border-rose-500/40 px-2.5 py-1.5 rounded-full text-xs font-bold">🚪</button>
       </div>
     </div>
@@ -1652,6 +1665,10 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
 
       <!-- ৬. মেশিন রুম -->
       <div id="section-machine" class="tab-section hidden luxury-card p-3.5 sm:p-4 rounded-xl space-y-3">
+        <div class="p-3 rounded-xl border border-cyan-500/30 bg-cyan-500/5 flex flex-wrap justify-between items-center gap-2">
+          <div><b class="text-sm">🔐 Private Desk</b><p class="text-xs text-zinc-400">Admin PIN যাচাইয়ের পর ব্যক্তিগত হিসাব ও Vendor Management খুলুন।</p></div>
+          <button type="button" onclick="handleWorkspaceToggle()" class="gold-gradient text-black px-3 py-2 rounded-lg text-xs font-bold">Private Desk খুলুন</button>
+        </div>
         <h2 class="font-bold text-sm text-amber-400">⚙️ মেশিন রুম জব বোর্ড (টাকার হিসাব হাইড)</h2>
         <div class="flex gap-2">
           <input type="text" id="newJobInput" placeholder="কাজের বিবরণ, কাগজ ও পরিমাণ..." class="flex-1 p-2.5 rounded-lg gold-input" />
@@ -1885,6 +1902,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
     const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const esc = s => String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
+    const inlineJsArg = value => "'" + String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]/g, ' ') + "'";
     function getTodayISO() {
       const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
       return `${p.find(x => x.type === 'year').value}-${p.find(x => x.type === 'month').value}-${p.find(x => x.type === 'day').value}`;
@@ -2431,7 +2449,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       const breakdown = COST_FIELDS.map(([id, lbl]) => Number($(id).value) > 0 ? `${lbl}:${$(id).value}৳` : '').filter(Boolean).join(' | ') || 'খরচ ০';
       const paid = Number($('inCustomerPaid').value || 0), productSummary = items.map(x => `${x.desc} (${x.qty})`).join(', ');
       if (editingState.in) {
-        inhouseOrders = inhouseOrders.map(o => o.id === editingState.in ? { ...o, customer, phone: $('inPhone').value.trim(), address: $('inAddress').value.trim(), category, delivery, product: productSummary, items, costMap, breakdown, totalCost: cost, customerBill: bill, customerPaid: paid, customerDue: Math.max(0, bill - paid), profit: bill - cost } : o);
+        inhouseOrders = inhouseOrders.map(o => String(o.id) === String(editingState.in) ? { ...o, customer, phone: $('inPhone').value.trim(), address: $('inAddress').value.trim(), category, delivery, product: productSummary, items, costMap, breakdown, totalCost: cost, customerBill: bill, customerPaid: paid, customerDue: Math.max(0, bill - paid), profit: bill - cost } : o);
         showToast('অর্ডার আপডেট হয়েছে');
       } else {
         inhouseOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('inPhone').value.trim(), address: $('inAddress').value.trim(), category, delivery, product: productSummary, items, costMap, breakdown, totalCost: cost, customerBill: bill, customerPaid: paid, customerDue: Math.max(0, bill - paid), profit: bill - cost, dateTime: getBangladeshDateTime() });
@@ -2440,7 +2458,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       setStore('press_inhouse_orders', inhouseOrders); resetMemoForm('in'); renderInhouseOrders(); renderDueLedger();
     }
     function editInhouseOrder(id) {
-      const o = inhouseOrders.find(x => x.id === id); if (!o) return;
+      const o = inhouseOrders.find(x => String(x.id) === String(id)); if (!o) return;
       switchTab('offset'); switchOffsetSub('inhouse'); editingState.in = id;
       $('inCustomer').value = o.customer || ''; $('inPhone').value = o.phone || ''; $('inAddress').value = o.address || ''; $('inCategory').value=o.category||'অন্যান্য'; $('inDeliveryCharge').value=o.delivery||0; $('inCustomerPaid').value = o.customerPaid || 0;
       COST_FIELDS.forEach(([cid]) => $(cid).value = (o.costMap && o.costMap[cid]) || 0);
@@ -2454,9 +2472,9 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
           <div><p class="font-bold text-sm text-zinc-100">${o.customer} — <span class="text-amber-400">${o.product}</span></p><p class="text-zinc-400">📞 ${o.phone || 'নম্বর নেই'} | ${o.breakdown}</p><p class="text-[11px] text-zinc-500">📅 ${o.dateTime}</p></div>
           <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.customerBill}</b> | বাকি: <b class="text-rose-400">৳${o.customerDue}</b></p><p class="text-amber-400 font-bold">লাভ: ৳${o.profit}</p></div>
-            <button onclick="editInhouseOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
+            <button onclick="editInhouseOrder(${inlineJsArg(o.id)})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
             <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), workType:'press', isoDate:o.isoDate, customer: o.customer, phone: o.phone, address: o.address, category:o.category, delivery:o.delivery, product: o.product, items: o.items, bill: o.customerBill, paid: o.customerPaid, due: o.customerDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
-            <button onclick="deleteItem('press_inhouse_orders', ${o.id})" class="text-rose-400 font-bold px-1.5">✕</button>
+            <button onclick="deleteItem('press_inhouse_orders', ${inlineJsArg(o.id)})" class="text-rose-400 font-bold px-1.5">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো অর্ডার নেই</p>';
     }
@@ -2473,7 +2491,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       const delivery = Math.max(0, Number($('venDeliveryCharge')?.value || 0)), st = items.reduce((s, x) => s + x.amount, 0) + delivery, bt = Number($('venBuyTotal').value || 0), bp = Number($('venBuyPaid').value || 0), sp = Number($('venSellPaid').value || 0);
       const productSummary = items.map(x => `${x.desc} (${x.qty})`).join(', ');
       if (editingState.ven) {
-        vendorPressOrders = vendorPressOrders.map(o => o.id === editingState.ven ? { ...o, customer, phone: $('venPhone').value.trim(), address: $('venAddress').value.trim(), pressName: $('venPressName').value.trim() || 'বাইরের প্রেস', product: productSummary, items, delivery, buyTotal: bt, buyPaid: bp, buyDue: Math.max(0, bt - bp), sellTotal: st, sellPaid: sp, sellDue: Math.max(0, st - sp), profit: st - bt } : o);
+        vendorPressOrders = vendorPressOrders.map(o => String(o.id) === String(editingState.ven) ? { ...o, customer, phone: $('venPhone').value.trim(), address: $('venAddress').value.trim(), pressName: $('venPressName').value.trim() || 'বাইরের প্রেস', product: productSummary, items, delivery, buyTotal: bt, buyPaid: bp, buyDue: Math.max(0, bt - bp), sellTotal: st, sellPaid: sp, sellDue: Math.max(0, st - sp), profit: st - bt } : o);
         showToast('ভেন্ডর অর্ডার আপডেট হয়েছে');
       } else {
         vendorPressOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('venPhone').value.trim(), address: $('venAddress').value.trim(), pressName: $('venPressName').value.trim() || 'বাইরের প্রেস', product: productSummary, items, delivery, buyTotal: bt, buyPaid: bp, buyDue: Math.max(0, bt - bp), sellTotal: st, sellPaid: sp, sellDue: Math.max(0, st - sp), profit: st - bt, dateTime: getBangladeshDateTime() });
@@ -2482,7 +2500,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       setStore('press_vendor_orders', vendorPressOrders); resetMemoForm('ven'); renderVendorOrders(); renderDueLedger();
     }
     function editVendorOrder(id) {
-      const o = vendorPressOrders.find(x => x.id === id); if (!o) return;
+      const o = vendorPressOrders.find(x => String(x.id) === String(id)); if (!o) return;
       switchTab('offset'); switchOffsetSub('vendor'); editingState.ven = id;
       $('venCustomer').value = o.customer || ''; $('venPhone').value = o.phone || ''; $('venAddress').value = o.address || ''; $('venPressName').value = o.pressName || '';
       $('venBuyTotal').value = o.buyTotal || 0; $('venBuyPaid').value = o.buyPaid || 0; $('venSellPaid').value = o.sellPaid || 0; $('venDeliveryCharge').value = o.delivery || 0;
@@ -2496,9 +2514,9 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
           <div><p class="font-bold text-sm text-zinc-100">${o.customer} — <span class="text-amber-400">${o.product}</span></p><p class="text-zinc-400">ভেন্ডর: ${o.pressName} (বাকি: ৳${o.buyDue}) • 📞 ${o.phone || 'নম্বর নেই'}</p><p class="text-[11px] text-zinc-500">📅 ${o.dateTime}</p></div>
           <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.sellTotal}</b> | বাকি: <b class="text-rose-400">৳${o.sellDue}</b></p><p class="text-amber-400 font-bold">লাভ: ৳${o.profit}</p></div>
-            <button onclick="editVendorOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
+            <button onclick="editVendorOrder(${inlineJsArg(o.id)})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
             <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), workType:'press', isoDate:o.isoDate, customer: o.customer, phone: o.phone, address: o.address, product: o.product, items: o.items, delivery:o.delivery || 0, bill: o.sellTotal, paid: o.sellPaid, due: o.sellDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
-            <button onclick="deleteItem('press_vendor_orders', ${o.id})" class="text-rose-400 font-bold px-1.5">✕</button>
+            <button onclick="deleteItem('press_vendor_orders', ${inlineJsArg(o.id)})" class="text-rose-400 font-bold px-1.5">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো ভেন্ডর অর্ডার নেই</p>';
     }
@@ -2527,7 +2545,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       });
       const delivery=Number($('digDeliveryCharge').value||0), category=$('digCategory').value; ct+=delivery; const vp = Number($('digBuyPaid').value || 0), cp = Number($('digSellPaid').value || 0), productSummary = memoItems.map(x => x.desc).join(', ');
       if (editingState.dig) {
-        digitalOrders = digitalOrders.map(o => o.id === editingState.dig ? { ...o, customer, phone: $('digPhone').value.trim(), address: $('digAddress').value.trim(), category, delivery, vendor: $('digVendor').value.trim() || 'ডিজিটাল ভেন্ডর', product: productSummary, items: memoItems, vendorTotal: vt, vendorPaid: vp, vendorDue: Math.max(0, vt - vp), customerTotal: ct, customerPaid: cp, customerDue: Math.max(0, ct - cp), profit: ct - vt } : o);
+        digitalOrders = digitalOrders.map(o => String(o.id) === String(editingState.dig) ? { ...o, customer, phone: $('digPhone').value.trim(), address: $('digAddress').value.trim(), category, delivery, vendor: $('digVendor').value.trim() || 'ডিজিটাল ভেন্ডর', product: productSummary, items: memoItems, vendorTotal: vt, vendorPaid: vp, vendorDue: Math.max(0, vt - vp), customerTotal: ct, customerPaid: cp, customerDue: Math.max(0, ct - cp), profit: ct - vt } : o);
         showToast('ডিজিটাল অর্ডার আপডেট হয়েছে');
       } else {
         digitalOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('digPhone').value.trim(), address: $('digAddress').value.trim(), category, delivery, vendor: $('digVendor').value.trim() || 'ডিজিটাল ভেন্ডর', product: productSummary, items: memoItems, vendorTotal: vt, vendorPaid: vp, vendorDue: Math.max(0, vt - vp), customerTotal: ct, customerPaid: cp, customerDue: Math.max(0, ct - cp), profit: ct - vt, dateTime: getBangladeshDateTime() });
@@ -2536,7 +2554,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       setStore('press_digital_orders', digitalOrders); resetDigitalForm(); renderDigitalOrders(); renderDueLedger();
     }
     function editDigitalOrder(id) {
-      const o = digitalOrders.find(x => x.id === id); if (!o) return;
+      const o = digitalOrders.find(x => String(x.id) === String(id)); if (!o) return;
       switchTab('digital'); editingState.dig = id;
       $('digCustomer').value = o.customer || ''; $('digPhone').value = o.phone || ''; $('digAddress').value = o.address || ''; $('digCategory').value=o.category||'অন্যান্য'; $('digDeliveryCharge').value=o.delivery||0; $('digVendor').value = o.vendor || ''; $('digBuyPaid').value = o.vendorPaid || 0; $('digSellPaid').value = o.customerPaid || 0;
       digRows = (o.items && o.items[0]?.raw) ? o.items.map(x => ({ ...x.raw })) : [{ desc: o.product, w: 10, h: 3, pcs: 1, buyRate: 14, sellRate: 22 }];
@@ -2549,9 +2567,9 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
           <div><p class="font-bold text-sm text-zinc-100">${o.customer} — <span class="text-amber-400">${o.product}</span></p><p class="text-zinc-400">ভেন্ডর: ${o.vendor} (বাকি: ৳${o.vendorDue}) • 📞 ${o.phone || 'নম্বর নেই'}</p><p class="text-[11px] text-zinc-500">📅 ${o.dateTime}</p></div>
           <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.customerTotal}</b> | বাকি: <b class="text-rose-400">৳${o.customerDue}</b></p><p class="text-amber-400 font-bold">লাভ: ৳${o.profit}</p></div>
-            <button onclick="editDigitalOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
+            <button onclick="editDigitalOrder(${inlineJsArg(o.id)})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
             <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), workType:'digital', isoDate:o.isoDate, customer: o.customer, phone: o.phone, address: o.address, category:o.category, delivery:o.delivery, product: o.product, items: o.items, bill: o.customerTotal, paid: o.customerPaid, due: o.customerDue, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
-            <button onclick="deleteItem('press_digital_orders', ${o.id})" class="text-rose-400 font-bold px-1.5">✕</button>
+            <button onclick="deleteItem('press_digital_orders', ${inlineJsArg(o.id)})" class="text-rose-400 font-bold px-1.5">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো ডিজিটাল অর্ডার নেই</p>';
     }
@@ -2573,10 +2591,10 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
     function renderVendorProductRows(){const el=$('vendorProductRows');if(!el)return;el.innerHTML=vendorProductRows.map((r,i)=>`<tr class="border-t border-zinc-200 align-top"><td class="p-1">${i+1}</td><td class="p-1"><input class="gold-input rounded p-2 w-36" value="${esc(r.name)}" placeholder="কাজ / পণ্যের নাম" oninput="vendorProductRows[${i}].name=this.value"></td><td class="p-1"><select class="gold-input rounded p-2 w-24" onchange="vendorProductRows[${i}].unit=this.value;renderVendorProductTotal()"><option value="ইঞ্চি" ${r.unit==='ইঞ্চি'?'selected':''}>ইঞ্চি</option><option value="পিস" ${(!r.unit||r.unit==='পিস')?'selected':''}>পিস</option><option value="বই" ${r.unit==='বই'?'selected':''}>বই</option><option value="অন্যান্য" ${r.unit==='অন্যান্য'?'selected':''}>অন্যান্য</option></select></td><td class="p-1"><input type="number" min="0" step="0.01" class="gold-input rounded p-2 w-20" value="${r.qty??1}" placeholder="পরিমাণ" oninput="vendorProductRows[${i}].qty=+this.value||0;renderVendorProductTotal()"></td><td class="p-1"><input type="number" min="0" step="0.01" class="gold-input rounded p-2 w-20" value="${r.price||''}" placeholder="দর" oninput="vendorProductRows[${i}].price=+this.value||0;renderVendorProductTotal()"></td><td class="p-1 font-semibold">৳${vendorProductAmount(r)}</td><td class="p-1"><button onclick="vendorProductRows.splice(${i},1);if(!vendorProductRows.length)vendorProductRows.push({name:'',unit:'পিস',qty:1,price:0});renderVendorProductRows()">×</button></td></tr>`).join('');renderVendorProductTotal();}
     function renderVendorProductTotal(){if($('vendorPurchaseTotal'))$('vendorPurchaseTotal').innerText=Math.round(vendorProductRows.reduce((s,r)=>s+vendorProductAmount(r),0));}
     function resetVendorPurchaseForm(){editingVendorPurchaseId=null;$('vendorName').value='';$('vendorDate').value='';vendorProductRows=[{name:'',unit:'পিস',qty:1,price:0}];$('vendorPurchaseSaveBtn').innerText='ভেন্ডর হিসাব সেভ করুন';$('vendorPurchaseCancelBtn').classList.add('hidden');renderVendorProductRows();}
-    function saveVendorPurchase(){const items=vendorProductRows.filter(r=>r.name.trim()).map(r=>({...r,amount:vendorProductAmount(r)}));if(!items.length)return showToast('পণ্যের নাম লিখুন','error');const record={vendor:$('vendorName').value.trim(),date:$('vendorDate').value||getTodayISO(),items,total:items.reduce((s,r)=>s+r.amount,0)};if(editingVendorPurchaseId){vendorPurchases=vendorPurchases.map(v=>v.id===editingVendorPurchaseId?{...v,...record}:v);showToast('ভেন্ডর হিসাব আপডেট হয়েছে');}else{vendorPurchases.unshift({id:Date.now(),...record});showToast('ভেন্ডর হিসাব সেভ হয়েছে');}setStore('press_vendor_purchases',vendorPurchases);resetVendorPurchaseForm();renderVendorPurchaseList();}
-    function editVendorPurchase(id){const v=vendorPurchases.find(x=>x.id===id);if(!v)return;editingVendorPurchaseId=id;$('vendorName').value=v.vendor||'';$('vendorDate').value=v.date||getTodayISO();vendorProductRows=(v.items||[]).map(x=>({name:x.name||'',unit:x.unit||'পিস',qty:Number(x.qty||1),price:Number(x.price||0)}));if(!vendorProductRows.length)vendorProductRows=[{name:'',unit:'পিস',qty:1,price:0}];$('vendorPurchaseSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('vendorPurchaseCancelBtn').classList.remove('hidden');renderVendorProductRows();$('privateOffsetVendorPanel').scrollIntoView({behavior:'smooth',block:'start'});}
-    function deleteVendorPurchase(id){const v=vendorPurchases.find(x=>x.id===id);if(!v)return;openCustomModal({title:'ভেন্ডর হিসাব মুছে ফেলুন',message:`<b>${esc(v.vendor||'ভেন্ডর')}</b> · ৳${v.total}<br>এই হিসাবটি মুছে ফেলতে চান?`,confirmText:'হ্যাঁ, মুছে ফেলুন',onConfirm:()=>{vendorPurchases=vendorPurchases.filter(x=>x.id!==id);setStore('press_vendor_purchases',vendorPurchases);if(editingVendorPurchaseId===id)resetVendorPurchaseForm();closeCustomModal();renderVendorPurchaseList();showToast('ভেন্ডর হিসাব মুছে ফেলা হয়েছে','info');}});}
-    function renderVendorPurchaseList(){const el=$('vendorPurchaseList');if(!el)return;el.innerHTML=vendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div class="min-w-0"><b>${esc(v.vendor||'ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' · '+(x.qty||1)+' '+(x.unit||((Number(x.sqFt||0)>0)?'Sq.Ft':'পিস'))).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editVendorPurchase(${v.id})" title="এডিট" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteVendorPurchase(${v.id})" title="ডিলেট" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ভেন্ডর হিসাব নেই</p>';}
+    function saveVendorPurchase(){const items=vendorProductRows.filter(r=>r.name.trim()).map(r=>({...r,amount:vendorProductAmount(r)}));if(!items.length)return showToast('পণ্যের নাম লিখুন','error');const record={vendor:$('vendorName').value.trim(),date:$('vendorDate').value||getTodayISO(),items,total:items.reduce((s,r)=>s+r.amount,0)};if(editingVendorPurchaseId){vendorPurchases=vendorPurchases.map(v=>String(v.id)===String(editingVendorPurchaseId)?{...v,...record}:v);showToast('ভেন্ডর হিসাব আপডেট হয়েছে');}else{vendorPurchases.unshift({id:Date.now(),...record});showToast('ভেন্ডর হিসাব সেভ হয়েছে');}setStore('press_vendor_purchases',vendorPurchases);resetVendorPurchaseForm();renderVendorPurchaseList();}
+    function editVendorPurchase(id){const v=vendorPurchases.find(x=>String(x.id)===String(id));if(!v)return;editingVendorPurchaseId=id;$('vendorName').value=v.vendor||'';$('vendorDate').value=v.date||getTodayISO();vendorProductRows=(v.items||[]).map(x=>({name:x.name||'',unit:x.unit||'পিস',qty:Number(x.qty||1),price:Number(x.price||0)}));if(!vendorProductRows.length)vendorProductRows=[{name:'',unit:'পিস',qty:1,price:0}];$('vendorPurchaseSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('vendorPurchaseCancelBtn').classList.remove('hidden');renderVendorProductRows();$('privateOffsetVendorPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+    function deleteVendorPurchase(id){const v=vendorPurchases.find(x=>String(x.id)===String(id));if(!v)return;openCustomModal({title:'ভেন্ডর হিসাব মুছে ফেলুন',message:`<b>${esc(v.vendor||'ভেন্ডর')}</b> · ৳${v.total}<br>এই হিসাবটি মুছে ফেলতে চান?`,confirmText:'হ্যাঁ, মুছে ফেলুন',onConfirm:()=>{vendorPurchases=vendorPurchases.filter(x=>String(x.id)!==String(id));setStore('press_vendor_purchases',vendorPurchases);if(String(editingVendorPurchaseId)===String(id))resetVendorPurchaseForm();closeCustomModal();renderVendorPurchaseList();showToast('ভেন্ডর হিসাব মুছে ফেলা হয়েছে','info');}});}
+    function renderVendorPurchaseList(){const el=$('vendorPurchaseList');if(!el)return;el.innerHTML=vendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div class="min-w-0"><b>${esc(v.vendor||'ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' · '+(x.qty||1)+' '+(x.unit||((Number(x.sqFt||0)>0)?'Sq.Ft':'পিস'))).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editVendorPurchase(${inlineJsArg(v.id)})" title="এডিট" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteVendorPurchase(${inlineJsArg(v.id)})" title="ডিলেট" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ভেন্ডর হিসাব নেই</p>';}
     let digitalVendorRows=[{name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0}],digitalVendorPurchases=getStore('press_digital_vendor_purchases'),editingDigitalVendorPurchaseId=null;
     function switchPrivateVendor(which){
       document.querySelectorAll('.vendor-private-panel').forEach(el=>el.classList.add('hidden'));
@@ -2590,10 +2608,10 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
     function renderDigitalVendorRows(){const el=$('digitalVendorProductRows');if(!el)return;el.innerHTML=digitalVendorRows.map((r,i)=>{const area=digitalVendorProductArea(r);return `<tr class="border-t border-zinc-200 align-top"><td class="p-1">${i+1}</td><td class="p-1"><input class="gold-input rounded p-2 w-28" value="${esc(r.name)}" placeholder="পণ্যের নাম" oninput="digitalVendorRows[${i}].name=this.value"></td><td class="p-1"><input type="number" min="0" step="0.1" class="gold-input rounded p-2 w-16" value="${r.w||''}" placeholder="W ft" oninput="digitalVendorRows[${i}].w=+this.value||0;renderDigitalVendorRows()"></td><td class="p-1"><input type="number" min="0" step="0.1" class="gold-input rounded p-2 w-16" value="${r.h||''}" placeholder="H ft" oninput="digitalVendorRows[${i}].h=+this.value||0;renderDigitalVendorRows()"></td><td class="p-1"><input type="number" min="1" step="1" class="gold-input rounded p-2 w-14" value="${r.pcs||1}" placeholder="পিস" title="কাজের পিস সংখ্যা" oninput="digitalVendorRows[${i}].pcs=Math.max(1,parseInt(this.value)||1);renderDigitalVendorRows()"></td><td class="p-1 text-center font-semibold">${area.toFixed(2)}</td><td class="p-1"><input type="number" min="0" step="0.5" class="gold-input rounded p-2 w-20" value="${r.rate||''}" placeholder="৳/Sq.Ft" oninput="digitalVendorRows[${i}].rate=+this.value||0;renderDigitalVendorTotal()"></td><td class="p-1"><select class="gold-input rounded p-2 w-24" onchange="digitalVendorRows[${i}].extra=this.value;renderDigitalVendorTotal()"><option value="" ${!r.extra?'selected':''}>নাই</option><option value="আইলেট" ${r.extra==='আইলেট'?'selected':''}>আইলেট</option><option value="পকেট" ${r.extra==='পকেট'?'selected':''}>পকেট</option><option value="পাইপ" ${r.extra==='পাইপ'?'selected':''}>পাইপ</option></select><input type="number" min="0" class="gold-input rounded p-1 mt-1 w-24" value="${r.extraQty||''}" placeholder="পরিমাণ" oninput="digitalVendorRows[${i}].extraQty=+this.value||0;renderDigitalVendorTotal()"><input type="number" min="0" class="gold-input rounded p-1 mt-1 w-24" value="${r.extraRate||''}" placeholder="দর" oninput="digitalVendorRows[${i}].extraRate=+this.value||0;renderDigitalVendorTotal()"></td><td class="p-1 font-semibold">৳${digitalVendorProductAmount(r)}</td><td class="p-1"><button onclick="digitalVendorRows.splice(${i},1);if(!digitalVendorRows.length)digitalVendorRows.push({name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0});renderDigitalVendorRows()">×</button></td></tr>`}).join('');renderDigitalVendorTotal();}
     function renderDigitalVendorTotal(){if($('digitalVendorPurchaseTotal'))$('digitalVendorPurchaseTotal').innerText=Math.round(digitalVendorRows.reduce((a,r)=>a+digitalVendorProductAmount(r),0));}
     function resetDigitalVendorForm(){editingDigitalVendorPurchaseId=null;$('digitalVendorName').value='';$('digitalVendorDate').value='';digitalVendorRows=[{name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0}];$('digitalVendorSaveBtn').innerText='ডিজিটাল ভেন্ডর হিসাব সেভ করুন';$('digitalVendorCancelBtn').classList.add('hidden');renderDigitalVendorRows();}
-    function saveDigitalVendorPurchase(){const items=digitalVendorRows.filter(r=>r.name.trim()).map(r=>({...r,pcs:Math.max(1,Number(r.pcs)||1),sqFt:digitalVendorProductArea(r),amount:digitalVendorProductAmount(r)}));if(!items.length)return showToast('পণ্যের নাম লিখুন','error');const rec={vendor:$('digitalVendorName').value.trim(),date:$('digitalVendorDate').value||getTodayISO(),items,total:items.reduce((a,r)=>a+r.amount,0)};if(editingDigitalVendorPurchaseId){digitalVendorPurchases=digitalVendorPurchases.map(v=>v.id===editingDigitalVendorPurchaseId?{...v,...rec}:v);showToast('ডিজিটাল ভেন্ডর হিসাব আপডেট হয়েছে');}else{digitalVendorPurchases.unshift({id:Date.now(),...rec});showToast('ডিজিটাল ভেন্ডর হিসাব সেভ হয়েছে');}setStore('press_digital_vendor_purchases',digitalVendorPurchases);resetDigitalVendorForm();renderDigitalVendorPurchaseList();}
-    function editDigitalVendorPurchase(id){const v=digitalVendorPurchases.find(x=>x.id===id);if(!v)return;editingDigitalVendorPurchaseId=id;$('digitalVendorName').value=v.vendor||'';$('digitalVendorDate').value=v.date||getTodayISO();digitalVendorRows=(v.items||[]).map(x=>({name:x.name||'',w:Number(x.w||0),h:Number(x.h||0),pcs:Number(x.pcs||1),sqFt:Number(x.sqFt||0),rate:Number(x.rate||x.price||0),extra:x.extra||'',extraQty:Number(x.extraQty||0),extraRate:Number(x.extraRate||0)}));if(!digitalVendorRows.length)digitalVendorRows=[{name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0}];$('digitalVendorSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('digitalVendorCancelBtn').classList.remove('hidden');renderDigitalVendorRows();}
-    function deleteDigitalVendorPurchase(id){const v=digitalVendorPurchases.find(x=>x.id===id);if(!v)return;openCustomModal({title:'ডিজিটাল ভেন্ডর হিসাব মুছে ফেলুন',message:`<b>${esc(v.vendor||'ডিজিটাল ভেন্ডর')}</b> · ৳${v.total}<br>এই হিসাবটি মুছে ফেলতে চান?`,confirmText:'হ্যাঁ, মুছে ফেলুন',onConfirm:()=>{digitalVendorPurchases=digitalVendorPurchases.filter(x=>x.id!==id);setStore('press_digital_vendor_purchases',digitalVendorPurchases);if(editingDigitalVendorPurchaseId===id)resetDigitalVendorForm();closeCustomModal();renderDigitalVendorPurchaseList();showToast('ডিজিটাল ভেন্ডর হিসাব মুছে ফেলা হয়েছে','info');}});}
-    function renderDigitalVendorPurchaseList(){const el=$('digitalVendorPurchaseList');if(!el)return;el.innerHTML=digitalVendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div><b>${esc(v.vendor||'ডিজিটাল ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' · '+(x.w||0)+'×'+(x.h||0)+' ft · '+Number(x.sqFt||0).toFixed(2)+' Sq.Ft'+(x.extra?' · '+x.extra:'')).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editDigitalVendorPurchase(${v.id})" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteDigitalVendorPurchase(${v.id})" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ডিজিটাল ভেন্ডর হিসাব নেই</p>';}
+    function saveDigitalVendorPurchase(){const items=digitalVendorRows.filter(r=>r.name.trim()).map(r=>({...r,pcs:Math.max(1,Number(r.pcs)||1),sqFt:digitalVendorProductArea(r),amount:digitalVendorProductAmount(r)}));if(!items.length)return showToast('পণ্যের নাম লিখুন','error');const rec={vendor:$('digitalVendorName').value.trim(),date:$('digitalVendorDate').value||getTodayISO(),items,total:items.reduce((a,r)=>a+r.amount,0)};if(editingDigitalVendorPurchaseId){digitalVendorPurchases=digitalVendorPurchases.map(v=>String(v.id)===String(editingDigitalVendorPurchaseId)?{...v,...rec}:v);showToast('ডিজিটাল ভেন্ডর হিসাব আপডেট হয়েছে');}else{digitalVendorPurchases.unshift({id:Date.now(),...rec});showToast('ডিজিটাল ভেন্ডর হিসাব সেভ হয়েছে');}setStore('press_digital_vendor_purchases',digitalVendorPurchases);resetDigitalVendorForm();renderDigitalVendorPurchaseList();}
+    function editDigitalVendorPurchase(id){const v=digitalVendorPurchases.find(x=>String(x.id)===String(id));if(!v)return;editingDigitalVendorPurchaseId=id;$('digitalVendorName').value=v.vendor||'';$('digitalVendorDate').value=v.date||getTodayISO();digitalVendorRows=(v.items||[]).map(x=>({name:x.name||'',w:Number(x.w||0),h:Number(x.h||0),pcs:Number(x.pcs||1),sqFt:Number(x.sqFt||0),rate:Number(x.rate||x.price||0),extra:x.extra||'',extraQty:Number(x.extraQty||0),extraRate:Number(x.extraRate||0)}));if(!digitalVendorRows.length)digitalVendorRows=[{name:'',w:0,h:0,pcs:1,sqFt:0,rate:0,extra:'',extraQty:0,extraRate:0}];$('digitalVendorSaveBtn').innerText='✓ পরিবর্তন সেভ করুন';$('digitalVendorCancelBtn').classList.remove('hidden');renderDigitalVendorRows();}
+    function deleteDigitalVendorPurchase(id){const v=digitalVendorPurchases.find(x=>String(x.id)===String(id));if(!v)return;openCustomModal({title:'ডিজিটাল ভেন্ডর হিসাব মুছে ফেলুন',message:`<b>${esc(v.vendor||'ডিজিটাল ভেন্ডর')}</b> · ৳${v.total}<br>এই হিসাবটি মুছে ফেলতে চান?`,confirmText:'হ্যাঁ, মুছে ফেলুন',onConfirm:()=>{digitalVendorPurchases=digitalVendorPurchases.filter(x=>String(x.id)!==String(id));setStore('press_digital_vendor_purchases',digitalVendorPurchases);if(String(editingDigitalVendorPurchaseId)===String(id))resetDigitalVendorForm();closeCustomModal();renderDigitalVendorPurchaseList();showToast('ডিজিটাল ভেন্ডর হিসাব মুছে ফেলা হয়েছে','info');}});}
+    function renderDigitalVendorPurchaseList(){const el=$('digitalVendorPurchaseList');if(!el)return;el.innerHTML=digitalVendorPurchases.map(v=>`<div class="border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"><div><b>${esc(v.vendor||'ডিজিটাল ভেন্ডর')}</b><p class="text-xs apple-muted">${v.date} · ${(v.items||[]).map(x=>esc(x.name)+' · '+(x.w||0)+'×'+(x.h||0)+' ft · '+Number(x.sqFt||0).toFixed(2)+' Sq.Ft'+(x.extra?' · '+x.extra:'')).join(', ')}</p></div><div class="flex items-center gap-2"><b>৳${v.total}</b><button onclick="editDigitalVendorPurchase(${inlineJsArg(v.id)})" class="bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-lg font-bold">✏️</button><button onclick="deleteDigitalVendorPurchase(${inlineJsArg(v.id)})" class="bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button></div></div>`).join('')||'<p class="text-sm apple-muted">এখনো কোনো ডিজিটাল ভেন্ডর হিসাব নেই</p>';}
 
         // ৩. বকেয়া লেজার
     function renderDueLedger() {
@@ -2641,9 +2659,9 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
         title: 'বকেয়া আদায়', message: `<b>${name}</b>-এর বকেয়া ৳${maxDue}। কত জমা নিচ্ছেন?`, showInput: true, defaultValue: maxDue,
         onConfirm: val => {
           const amt = Number(val); if (amt <= 0 || amt > maxDue) return showToast('সঠিক পরিমাণ দিন', 'error');
-          if (src === 'inhouse') setStore('press_inhouse_orders', inhouseOrders.map(o => o.id === id ? { ...o, customerPaid: o.customerPaid + amt, customerDue: o.customerDue - amt } : o));
-          if (src === 'vendor') setStore('press_vendor_orders', vendorPressOrders.map(o => o.id === id ? { ...o, sellPaid: o.sellPaid + amt, sellDue: o.sellDue - amt } : o));
-          if (src === 'digital') setStore('press_digital_orders', digitalOrders.map(o => o.id === id ? { ...o, customerPaid: o.customerPaid + amt, customerDue: o.customerDue - amt } : o));
+          if (src === 'inhouse') setStore('press_inhouse_orders', inhouseOrders.map(o => String(o.id) === String(id) ? { ...o, customerPaid: o.customerPaid + amt, customerDue: o.customerDue - amt } : o));
+          if (src === 'vendor') setStore('press_vendor_orders', vendorPressOrders.map(o => String(o.id) === String(id) ? { ...o, sellPaid: o.sellPaid + amt, sellDue: o.sellDue - amt } : o));
+          if (src === 'digital') setStore('press_digital_orders', digitalOrders.map(o => String(o.id) === String(id) ? { ...o, customerPaid: o.customerPaid + amt, customerDue: o.customerDue - amt } : o));
           closeCustomModal(); window.reloadAppStateFromStorage(); showToast(`৳${amt} জমা নেওয়া হয়েছে`);
         }
       });
@@ -2653,8 +2671,8 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
         title: 'ভেন্ডর পরিশোধ', message: `<b>${name}</b>-এর পাওনা ৳${maxDue}। কত দিচ্ছেন?`, showInput: true, defaultValue: maxDue,
         onConfirm: val => {
           const amt = Number(val); if (amt <= 0 || amt > maxDue) return showToast('সঠিক পরিমাণ দিন', 'error');
-          if (src === 'vendor') setStore('press_vendor_orders', vendorPressOrders.map(o => o.id === id ? { ...o, buyPaid: o.buyPaid + amt, buyDue: o.buyDue - amt } : o));
-          if (src === 'digital') setStore('press_digital_orders', digitalOrders.map(o => o.id === id ? { ...o, vendorPaid: o.vendorPaid + amt, vendorDue: o.vendorDue - amt } : o));
+          if (src === 'vendor') setStore('press_vendor_orders', vendorPressOrders.map(o => String(o.id) === String(id) ? { ...o, buyPaid: o.buyPaid + amt, buyDue: o.buyDue - amt } : o));
+          if (src === 'digital') setStore('press_digital_orders', digitalOrders.map(o => String(o.id) === String(id) ? { ...o, vendorPaid: o.vendorPaid + amt, vendorDue: o.vendorDue - amt } : o));
           closeCustomModal(); window.reloadAppStateFromStorage(); showToast(`৳${amt} পরিশোধ হয়েছে`);
         }
       });
@@ -2714,7 +2732,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       if (!valid.length) return showToast('স্টাফের নাম এবং বেতন বা বোনাসের পরিমাণ দিন', 'error');
       if (editingState.sal) {
         const r = valid[0], total = (r.base || 0) + (r.bonus || 0);
-        staffSalaries = staffSalaries.map(s => {if(s.id!==editingState.sal)return s;let payments=salaryPaymentsOf(s);let paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);if(!Array.isArray(s.payments)&&Number(r.paid||0)!==paid){payments=Number(r.paid||0)>0?[{date:r.date||getTodayISO(),amount:Number(r.paid||0)}]:[];paid=Number(r.paid||0);}return {...s,isoDate:r.date||getTodayISO(),staffName:r.name.trim(),mode:r.mode,base:r.base||0,bonus:r.bonus||0,amount:total,paid,payments,due:Math.max(0,total-paid),payDateBangla:formatBanglaDateOnly(r.date||getTodayISO())};});
+        staffSalaries = staffSalaries.map(s => {if(String(s.id)!==String(editingState.sal))return s;let payments=salaryPaymentsOf(s);let paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);if(!Array.isArray(s.payments)&&Number(r.paid||0)!==paid){payments=Number(r.paid||0)>0?[{date:r.date||getTodayISO(),amount:Number(r.paid||0)}]:[];paid=Number(r.paid||0);}return {...s,isoDate:r.date||getTodayISO(),staffName:r.name.trim(),mode:r.mode,base:r.base||0,bonus:r.bonus||0,amount:total,paid,payments,due:Math.max(0,total-paid),payDateBangla:formatBanglaDateOnly(r.date||getTodayISO())};});
         showToast('বেতনের তথ্য আপডেট হয়েছে');
       } else {
         valid.forEach((r, i) => {
@@ -2727,7 +2745,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       setStore('press_staff_salaries', staffSalaries); resetSalaryRows(); renderStaffSalary();
     }
     function editStaffSalary(id) {
-      const s = staffSalaries.find(x => x.id === id); if (!s) return;
+      const s = staffSalaries.find(x => String(x.id) === String(id)); if (!s) return;
       switchTab('salary'); editingState.sal = id;
       salaryEntryRows = [{ date: s.isoDate || getTodayISO(), name: s.staffName, mode: s.mode || 'সাপ্তাহিক বেতন', base: s.base !== undefined ? s.base : s.amount, bonus: s.bonus || 0, paid: salaryPaidTotal(s) }];
       $('salFormTitle').innerText = '✏️ বেতন এডিট: ' + s.staffName; $('salSaveBtn').innerText = '✓ পরিবর্তন সেভ করুন';
@@ -2739,7 +2757,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
         onConfirm: val => {
           const amt=Number(val);if(amt<=0||amt>maxDue)return showToast('সঠিক পরিমাণ দিন','error');
           const paymentDate=getTodayISO();
-          staffSalaries=staffSalaries.map(s=>{if(s.id!==id)return s;const payments=salaryPaymentsOf(s);payments.push({date:paymentDate,amount:amt});const newPaid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {...s,payments,paid:newPaid,due:Math.max(0,s.amount-newPaid)};});
+          staffSalaries=staffSalaries.map(s=>{if(String(s.id)!==String(id))return s;const payments=salaryPaymentsOf(s);payments.push({date:paymentDate,amount:amt});const newPaid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {...s,payments,paid:newPaid,due:Math.max(0,s.amount-newPaid)};});
           setStore('press_staff_salaries',staffSalaries);closeCustomModal();renderStaffSalary();showToast(`৳${amt} কিস্তি জমা হয়েছে`);
         }
       });
@@ -2758,8 +2776,8 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
             <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
               <div class="sm:text-right mr-1"><p>মোট: <b>৳${s.amount}</b> | জমা: <span class="text-emerald-400">৳${paid}</span></p>${due>0?`<p class="text-rose-400 font-bold">বকেয়া: ৳${due}</p>`:`<p class="text-emerald-400 text-[11px]">✓ পরিশোধিত</p>`}</div>
               ${due>0?`<button onclick="paySalaryDue(${s.id}, ${due}, '${esc(s.staffName)}')" class="bg-emerald-600 text-white px-2 py-1.5 rounded font-bold">+ কিস্তি জমা</button>`:''}
-              <button onclick="editStaffSalary(${s.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded font-bold">✏️</button>
-              <button onclick="deleteItem('press_staff_salaries', ${s.id})" class="text-rose-400 font-bold px-1">✕</button>
+              <button onclick="editStaffSalary(${inlineJsArg(s.id)})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded font-bold">✏️</button>
+              <button onclick="deleteItem('press_staff_salaries', ${inlineJsArg(s.id)})" class="text-rose-400 font-bold px-1">✕</button>
             </div>
           </div>
           ${history?`<div class="border-t border-zinc-800 pt-2"><p class="text-[10px] text-zinc-400 mb-1">জমার হিসাব · মোট ${payments.length} কিস্তি</p><div>${history}</div></div>`:''}
@@ -2877,12 +2895,22 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
               <div><p class="font-bold text-zinc-100">${n.name} (${n.qty}×৳${n.unitPrice}) — 🏪 ${n.shopName}</p><p class="text-[11px] text-zinc-500">${n.timestamp}</p></div>
               <div class="flex items-center gap-1.5">
                 <div class="text-right mr-1"><b class="text-amber-300">৳${n.total}</b> ${n.due > 0 ? `<span class="text-rose-400 block">বাকি: ৳${n.due}</span>` : ''}</div>
-                <button onclick="editNastaItem(${n.id})" class="bg-zinc-800 text-amber-300 px-2 py-1 rounded font-bold">✏️</button>
-                <button onclick="deleteItem('press_detailed_nasta', ${n.id})" class="text-rose-400 font-bold px-1">✕</button>
+                <button onclick="editNastaItem(${inlineJsArg(n.id)})" class="bg-zinc-800 text-amber-300 px-2 py-1 rounded font-bold">✏️</button>
+                <button onclick="deleteItem('press_detailed_nasta', ${inlineJsArg(n.id)})" class="text-rose-400 font-bold px-1">✕</button>
               </div>
             </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-3">কোনো নাস্তা এন্ট্রি নেই</p>'}
         </div>`;
       renderNastaEntryRows();
+      const prevRows = teaShopPrevDues.filter(p => (p.category || 'office') === cat)
+        .sort((a,b)=>String(b.isoDate||'').localeCompare(String(a.isoDate||'')));
+      const prevCard = document.createElement('div');
+      prevCard.className = 'luxury-card p-3.5 rounded-xl space-y-2';
+      prevCard.innerHTML = `<h4 class="font-bold text-sm text-amber-400">📌 পূর্বের দোকান বকেয়ার তালিকা</h4>` +
+        (prevRows.map(p=>`<div class="flex justify-between items-center gap-2 p-2 border rounded-lg text-xs">
+          <div><b>${esc(p.shopName||'দোকান')}</b><p class="text-zinc-400">${esc(p.isoDate||'')} · ${esc(p.note||'পূর্বের বাকি')} · মোট ৳${Number(p.total||0)} · বাকি ৳${Number(p.due||0)}</p></div>
+          <div class="flex gap-1"><button onclick="editPreviousShopDue(${inlineJsArg(p.id)})" class="bg-blue-600 text-white px-2 py-1 rounded">✏️</button><button onclick="deleteItem('press_tea_prev_dues',${inlineJsArg(p.id)})" class="bg-rose-600 text-white px-2 py-1 rounded">🗑️</button></div>
+        </div>`).join('') || '<p class="text-xs text-zinc-500">কোনো পূর্বের বকেয়া নেই</p>');
+      $('nastaDynamicContainer').appendChild(prevCard);
     }
     function saveDailyNastaRows() {
       const selDate = $('nastaSelectedDate').value || getTodayISO();
@@ -2891,7 +2919,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       let remPaid = Number($('nastaBatchPaid')?.value || 0);
       if (editingState.nasta) {
         const r = valid[0], total = r.price * r.qty, paid = Math.min(total, remPaid);
-        detailedNastaList = detailedNastaList.map(n => n.id === editingState.nasta ? { ...n, isoDate: selDate, shopName: r.shop.trim() || 'সাধারণ চা স্টল', name: r.item.trim(), unitPrice: r.price, qty: r.qty, total, paid, due: Math.max(0, total - paid) } : n);
+        detailedNastaList = detailedNastaList.map(n => String(n.id) === String(editingState.nasta) ? { ...n, isoDate: selDate, shopName: r.shop.trim() || 'সাধারণ চা স্টল', name: r.item.trim(), unitPrice: r.price, qty: r.qty, total, paid, due: Math.max(0, total - paid) } : n);
         editingState.nasta = null; showToast('নাস্তা আপডেট হয়েছে');
       } else {
         valid.forEach((r, i) => {
@@ -2903,8 +2931,29 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       nastaEntryRows = [{ shop: '', item: '', price: 10, qty: 3 }];
       setStore('press_detailed_nasta', detailedNastaList); renderAllNasta(); renderDueLedger();
     }
+
+    function editPreviousShopDue(id){
+      const row=teaShopPrevDues.find(p=>String(p.id)===String(id));
+      if(!row) return showToast('পূর্বের বকেয়ার তথ্য পাওয়া যায়নি','error');
+      openCustomModal({
+        title:'পূর্বের দোকান বকেয়া এডিট',
+        message:'দোকানের নাম, টাকার পরিমাণ ও নোট এই ক্রমে লিখুন: দোকানের নাম | টাকা | নোট',
+        showInput:true, inputType:'text', inputLabel:'দোকানের নাম | টাকা | নোট',
+        defaultValue:`${row.shopName||''} | ${Number(row.total||0)} | ${row.note||''}`,
+        confirmText:'পরিবর্তন সেভ করুন',
+        onConfirm:value=>{
+          const parts=String(value||'').split('|').map(x=>x.trim());
+          const amount=Number(parts[1]);
+          if(!parts[0] || !Number.isFinite(amount) || amount<0) return showToast('দোকানের নাম ও সঠিক টাকা দিন','error');
+          teaShopPrevDues=teaShopPrevDues.map(p=>String(p.id)===String(id)?{...p,shopName:parts[0],total:amount,due:Math.max(0,amount-Number(p.paid||0)),note:parts[2]||p.note||'পূর্বের বাকি'}:p);
+          setStore('press_tea_prev_dues',teaShopPrevDues); closeCustomModal(); renderAllNasta(); renderDueLedger();
+          showToast('পূর্বের বকেয়া আপডেট হয়েছে');
+        }
+      });
+    }
+
     function editNastaItem(id) {
-      const n = detailedNastaList.find(x => x.id === id); if (!n) return;
+      const n = detailedNastaList.find(x => String(x.id) === String(id)); if (!n) return;
       switchTab('nasta'); activeNastaCat = n.category; $('nastaSelectedDate').value = n.isoDate; editingState.nasta = id;
       nastaEntryRows = [{ shop: n.shopName, item: n.name, price: n.unitPrice, qty: n.qty }];
       renderAllNasta(); $('nastaBatchPaid').value = n.paid || 0;
@@ -2930,24 +2979,24 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       machineJobs.unshift({ id: Date.now(), title, done: false, dateTime: getBangladeshDateTime() });
       setStore('press_jobs', machineJobs); $('newJobInput').value = ''; renderJobs();
     }
-    function toggleJob(id) { machineJobs = machineJobs.map(j => j.id === id ? { ...j, done: !j.done } : j); setStore('press_jobs', machineJobs); renderJobs(); }
+    function toggleJob(id) { machineJobs = machineJobs.map(j => String(j.id) === String(id) ? { ...j, done: !j.done } : j); setStore('press_jobs', machineJobs); renderJobs(); }
     function editMachineJob(id) {
-      const job = machineJobs.find(j => j.id === id); if (!job) return;
+      const job = machineJobs.find(j => String(j.id) === String(id)); if (!job) return;
       openCustomModal({ title: 'মেশিন রুমের কাজ এডিট', message: 'কাজের বিবরণ পরিবর্তন করুন', showInput: true, defaultValue: job.title, inputLabel: 'কাজের বিবরণ', confirmText: 'পরিবর্তন সেভ করুন', onConfirm: value => {
         const title = String(value || '').trim(); if (!title) return showToast('কাজের বিবরণ দিন', 'error');
-        machineJobs = machineJobs.map(j => j.id === id ? { ...j, title } : j);
+        machineJobs = machineJobs.map(j => String(j.id) === String(id) ? { ...j, title } : j);
         setStore('press_jobs', machineJobs); closeCustomModal(); renderJobs(); showToast('কাজের বিবরণ আপডেট হয়েছে');
       }});
     }
     function deleteMachineJob(id) {
-      const job = machineJobs.find(j => j.id === id);
+      const job = machineJobs.find(j => String(j.id) === String(id));
       if (!job) return;
       openCustomModal({
         title: 'কাজ মুছে ফেলুন',
         message: `<b>${job.title}</b><br>এই কাজটি মেশিন রুমের তালিকা থেকে মুছে ফেলতে চান?`,
         confirmText: 'হ্যাঁ, মুছে ফেলুন',
         onConfirm: () => {
-          machineJobs = machineJobs.filter(j => j.id !== id);
+          machineJobs = machineJobs.filter(j => String(j.id) !== String(id));
           setStore('press_jobs', machineJobs);
           closeCustomModal();
           renderJobs();
@@ -2960,9 +3009,9 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
         <div class="p-3 border border-zinc-800 rounded-xl flex justify-between items-center gap-2 bg-zinc-900/70 text-xs">
           <div class="min-w-0 flex-1"><p class="font-bold ${j.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${j.title}</p><p class="text-[11px] text-zinc-500">${j.dateTime}</p></div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="toggleJob(${j.id})" class="px-3 py-1.5 rounded-lg font-bold ${j.done ? 'bg-emerald-600 text-white' : 'gold-gradient text-black'}">${j.done ? '✓ শেষ' : 'চলছে'}</button>
-            <button onclick="editMachineJob(${j.id})" title="কাজ এডিট" class="px-2.5 py-1.5 rounded-lg font-bold bg-blue-600 text-white">✏️</button>
-            <button onclick="deleteMachineJob(${j.id})" title="কাজ মুছুন" aria-label="কাজ মুছুন" class="px-3 py-1.5 rounded-lg font-bold bg-rose-600 hover:bg-rose-700 text-white">🗑️ ডিলেট</button>
+            <button onclick="toggleJob(${inlineJsArg(j.id)})" class="px-3 py-1.5 rounded-lg font-bold ${j.done ? 'bg-emerald-600 text-white' : 'gold-gradient text-black'}">${j.done ? '✓ শেষ' : 'চলছে'}</button>
+            <button onclick="editMachineJob(${inlineJsArg(j.id)})" title="কাজ এডিট" class="px-2.5 py-1.5 rounded-lg font-bold bg-blue-600 text-white">✏️</button>
+            <button onclick="deleteMachineJob(${inlineJsArg(j.id)})" title="কাজ মুছুন" aria-label="কাজ মুছুন" class="px-3 py-1.5 rounded-lg font-bold bg-rose-600 hover:bg-rose-700 text-white">🗑️ ডিলেট</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">এখনো কোনো কাজ যোগ করা হয়নি</p>';
     }
@@ -3005,11 +3054,11 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       const kw = rawKw.toLowerCase();
 
       const all = [
-        ...inhouseOrders.map(o => ({ id: o.id, editFn: `editInhouseOrder(${o.id})`, cat: 'inhouse', iso: o.isoDate || '', tag: 'নিজস্ব প্রেস', entity: o.customer, title: `${o.customer} — ${o.product}`, sub: `📞 ${o.phone || '—'} | ${o.breakdown}`, sale: o.customerBill || 0, paid: o.customerPaid || 0, due: o.customerDue || 0, exp: o.totalCost || 0, time: o.dateTime, searchBlob: `${o.customer} ${o.phone} ${o.address} ${o.product}`.toLowerCase() })),
-        ...vendorPressOrders.map(o => ({ id: o.id, editFn: `editVendorOrder(${o.id})`, cat: 'vendor', iso: o.isoDate || '', tag: 'ভেন্ডর প্রেস', entity: o.customer, title: `${o.customer} — ${o.product}`, sub: `ভেন্ডর: ${o.pressName} • 📞 ${o.phone || '—'}`, sale: o.sellTotal || 0, paid: o.sellPaid || 0, due: o.sellDue || 0, exp: o.buyTotal || 0, time: o.dateTime, searchBlob: `${o.customer} ${o.phone} ${o.address} ${o.pressName} ${o.product}`.toLowerCase() })),
-        ...digitalOrders.map(o => ({ id: o.id, editFn: `editDigitalOrder(${o.id})`, cat: 'digital', iso: o.isoDate || '', tag: 'ডিজিটাল', entity: o.customer, title: `${o.customer} — ${o.product}`, sub: `ভেন্ডর: ${o.vendor} • 📞 ${o.phone || '—'}`, sale: o.customerTotal || 0, paid: o.customerPaid || 0, due: o.customerDue || 0, exp: o.vendorTotal || 0, time: o.dateTime, searchBlob: `${o.customer} ${o.phone} ${o.address} ${o.vendor} ${o.product}`.toLowerCase() })),
-        ...detailedNastaList.map(n => ({ id: n.id, editFn: `editNastaItem(${n.id})`, cat: n.category === 'office' ? 'office_nasta' : 'staff_nasta', iso: n.isoDate || '', tag: n.category === 'office' ? 'অফিস নাস্তা' : 'স্টাফ নাস্তা', entity: n.shopName, title: `${n.name} (${n.shopName})`, sub: `${n.qty} পিস × ৳${n.unitPrice}`, sale: 0, paid: n.paid || 0, due: n.due || 0, exp: n.total || 0, time: n.timestamp, searchBlob: `${n.shopName} ${n.name}`.toLowerCase() })),
-        ...staffSalaries.map(s => ({ id: s.id, editFn: `editStaffSalary(${s.id})`, cat: 'salary', iso: s.isoDate || '', tag: s.mode, entity: s.staffName, title: `${s.staffName} (বেতন: ৳${s.base || s.amount}${s.bonus ? ' + বোনাস: ৳' + s.bonus : ''})`, sub: s.payDateBangla, sale: 0, paid: s.paid !== undefined ? s.paid : s.amount, due: s.due || 0, exp: s.amount || 0, time: s.payDateBangla, searchBlob: `${s.staffName} ${s.mode}`.toLowerCase() }))
+        ...inhouseOrders.map(o => ({ id: o.id, editFn: `editInhouseOrder(${inlineJsArg(o.id)})`, cat: 'inhouse', iso: o.isoDate || '', tag: 'নিজস্ব প্রেস', entity: o.customer, title: `${o.customer} — ${o.product}`, sub: `📞 ${o.phone || '—'} | ${o.breakdown}`, sale: o.customerBill || 0, paid: o.customerPaid || 0, due: o.customerDue || 0, exp: o.totalCost || 0, time: o.dateTime, searchBlob: `${o.customer} ${o.phone} ${o.address} ${o.product}`.toLowerCase() })),
+        ...vendorPressOrders.map(o => ({ id: o.id, editFn: `editVendorOrder(${inlineJsArg(o.id)})`, cat: 'vendor', iso: o.isoDate || '', tag: 'ভেন্ডর প্রেস', entity: o.customer, title: `${o.customer} — ${o.product}`, sub: `ভেন্ডর: ${o.pressName} • 📞 ${o.phone || '—'}`, sale: o.sellTotal || 0, paid: o.sellPaid || 0, due: o.sellDue || 0, exp: o.buyTotal || 0, time: o.dateTime, searchBlob: `${o.customer} ${o.phone} ${o.address} ${o.pressName} ${o.product}`.toLowerCase() })),
+        ...digitalOrders.map(o => ({ id: o.id, editFn: `editDigitalOrder(${inlineJsArg(o.id)})`, cat: 'digital', iso: o.isoDate || '', tag: 'ডিজিটাল', entity: o.customer, title: `${o.customer} — ${o.product}`, sub: `ভেন্ডর: ${o.vendor} • 📞 ${o.phone || '—'}`, sale: o.customerTotal || 0, paid: o.customerPaid || 0, due: o.customerDue || 0, exp: o.vendorTotal || 0, time: o.dateTime, searchBlob: `${o.customer} ${o.phone} ${o.address} ${o.vendor} ${o.product}`.toLowerCase() })),
+        ...detailedNastaList.map(n => ({ id: n.id, editFn: `editNastaItem(${inlineJsArg(n.id)})`, cat: n.category === 'office' ? 'office_nasta' : 'staff_nasta', iso: n.isoDate || '', tag: n.category === 'office' ? 'অফিস নাস্তা' : 'স্টাফ নাস্তা', entity: n.shopName, title: `${n.name} (${n.shopName})`, sub: `${n.qty} পিস × ৳${n.unitPrice}`, sale: 0, paid: n.paid || 0, due: n.due || 0, exp: n.total || 0, time: n.timestamp, searchBlob: `${n.shopName} ${n.name}`.toLowerCase() })),
+        ...staffSalaries.map(s => ({ id: s.id, editFn: `editStaffSalary(${inlineJsArg(s.id)})`, cat: 'salary', iso: s.isoDate || '', tag: s.mode, entity: s.staffName, title: `${s.staffName} (বেতন: ৳${s.base || s.amount}${s.bonus ? ' + বোনাস: ৳' + s.bonus : ''})`, sub: s.payDateBangla, sale: 0, paid: s.paid !== undefined ? s.paid : s.amount, due: s.due || 0, exp: s.amount || 0, time: s.payDateBangla, searchBlob: `${s.staffName} ${s.mode}`.toLowerCase() }))
       ];
 
       const uniqueEntities = Array.from(new Set(all.map(r => (r.entity || '').trim()).filter(Boolean)));
@@ -3076,6 +3125,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
               <span class="text-zinc-400">${r.sale ? 'খরচ' : 'মোট'}: ৳${r.exp}${!r.sale && r.due > 0 ? ` <span class="text-rose-400">(বাকি: ৳${r.due})</span>` : ''}</span>
             </div>
             <button onclick="${r.editFn}" class="bg-zinc-800 hover:bg-amber-500 hover:text-black text-amber-300 border border-amber-500/40 px-2.5 py-1.5 rounded-lg font-bold">✏️ এডিট</button>
+            <button onclick="deleteSummaryRecord('${r.cat}', ${inlineJsArg(r.id)})" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg font-bold" title="ডিলেট">🗑️</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো তথ্য পাওয়া যায়নি</p>';
     }
@@ -3233,7 +3283,9 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
           </div>
           <div class="flex items-center justify-between sm:justify-end gap-3">
             <div class="text-right text-xs"><p class="font-bold">বিল ৳${formatAppNumber(o.bill)}</p><p class="text-emerald-700">জমা ৳${formatAppNumber(o.paid)} · <span class="text-rose-600">বাকি ৳${formatAppNumber(o.due)}</span></p></div>
-            <button onclick="downloadOrderInvoice('${o.workType}',${Number(o.id)})" class="gold-gradient px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap">⬇️ ইনভয়েস PDF</button>
+            <button onclick="editInvoiceArchiveRecord('${o.workType}', ${inlineJsArg(o.id)})" class="bg-blue-600 text-white px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap" title="এডিট">✏️</button>
+            <button onclick="deleteInvoiceArchiveRecord('${o.workType}', ${inlineJsArg(o.id)})" class="bg-rose-600 text-white px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap" title="ডিলেট">🗑️</button>
+            <button onclick="downloadOrderInvoice('${o.workType}',${inlineJsArg(o.id)})" class="gold-gradient px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap">⬇️ ইনভয়েস PDF</button>
           </div>
         </div>`).join('') || '<div class="text-center text-sm text-zinc-500 py-10 border border-dashed border-zinc-300 rounded-xl">এই সময়সীমায় কোনো ইনভয়েস পাওয়া যায়নি।</div>';
     }
@@ -3622,7 +3674,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       const delivery = Math.max(0, Number($('persDeliveryCharge')?.value || 0)), bill = items.reduce((s, x) => s + x.amount, 0) + delivery, cost = Number($('persCost').value || 0), paid = Number($('persPaid').value || 0);
       const workTitle = items.map(x => `${x.desc} (${x.qty})`).join(', ');
       if (editingState.pers) {
-        personalOrders = personalOrders.map(o => o.id === editingState.pers ? { ...o, customer, phone: $('persPhone').value.trim(), address: $('persAddress').value.trim(), workTitle, items, delivery, cost, bill, paid, due: Math.max(0, bill - paid), profit: bill - cost } : o);
+        personalOrders = personalOrders.map(o => String(o.id) === String(editingState.pers) ? { ...o, customer, phone: $('persPhone').value.trim(), address: $('persAddress').value.trim(), workTitle, items, delivery, cost, bill, paid, due: Math.max(0, bill - paid), profit: bill - cost } : o);
         showToast('প্রাইভেট অর্ডার আপডেট হয়েছে');
       } else {
         personalOrders.unshift({ id: Date.now(), isoDate: getTodayISO(), customer, phone: $('persPhone').value.trim(), address: $('persAddress').value.trim(), workTitle, items, delivery, cost, bill, paid, due: Math.max(0, bill - paid), profit: bill - cost, dateTime: getBangladeshDateTime() });
@@ -3631,7 +3683,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
       setStore('personal_desk_orders', personalOrders); resetMemoForm('pers'); renderPersonalOrders();
     }
     function editPersonalOrder(id) {
-      const o = personalOrders.find(x => x.id === id); if (!o) return;
+      const o = personalOrders.find(x => String(x.id) === String(id)); if (!o) return;
       editingState.pers = id; $('persCustomer').value = o.customer || ''; $('persPhone').value = o.phone || ''; $('persAddress').value = o.address || ''; $('persCost').value = o.cost || 0; $('persPaid').value = o.paid || 0; $('persDeliveryCharge').value = o.delivery || 0;
       memoRows.pers = (o.items && o.items.length) ? o.items.map(x => ({ desc: x.desc, qty: x.qty, rate: x.rate })) : [{ desc: o.workTitle, qty: 1, rate: o.bill }];
       renderMemoRows('pers'); $('persFormTitle').innerText = '✏️ এডিট: ' + o.customer; $('persSaveBtn').innerText = '✓ আপডেট করুন'; $('persCancelEditBtn').classList.remove('hidden');
@@ -3642,7 +3694,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
         title: 'ব্যক্তিগত বকেয়া আদায়', message: `<b>${name}</b>-এর বকেয়া ৳${maxDue}। কত জমা নিচ্ছেন?`, showInput: true, defaultValue: maxDue,
         onConfirm: val => {
           const amt = Number(val); if (amt <= 0 || amt > maxDue) return showToast('সঠিক পরিমাণ দিন', 'error');
-          personalOrders = personalOrders.map(o => o.id === id ? { ...o, paid: o.paid + amt, due: o.due - amt } : o);
+          personalOrders = personalOrders.map(o => String(o.id) === String(id) ? { ...o, paid: o.paid + amt, due: o.due - amt } : o);
           setStore('personal_desk_orders', personalOrders); closeCustomModal(); renderPersonalOrders(); showToast(`৳${amt} জমা নেওয়া হয়েছে`);
         }
       });
@@ -3707,9 +3759,9 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
           <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
             <div class="sm:text-right mr-1"><p>বিল: <b>৳${o.bill}</b> | বাকি: <b class="text-rose-400">৳${o.due}</b></p><p class="text-emerald-400 font-bold">লাভ: ৳${o.profit}</p></div>
             ${o.due > 0 ? `<button onclick="collectPersonalDue(${o.id}, ${o.due}, '${esc(o.customer)}')" class="bg-emerald-600 text-white px-2 py-1.5 rounded-lg font-bold">+ জমা</button>` : ''}
-            <button onclick="editPersonalOrder(${o.id})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded-lg font-bold">✏️</button>
+            <button onclick="editPersonalOrder(${inlineJsArg(o.id)})" class="bg-zinc-800 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded-lg font-bold">✏️</button>
             <button onclick='openInvoiceModal(${JSON.stringify({ invNo: String(o.id).slice(-5), customer: o.customer, phone: o.phone, address: o.address, product: o.workTitle, items: o.items, delivery:o.delivery || 0, bill: o.bill, paid: o.paid, due: o.due, dateTime: o.dateTime })})' class="gold-gradient text-black px-2.5 py-1.5 rounded-lg font-bold">📄 মেমো</button>
-            <button onclick="deleteItem('personal_desk_orders', ${o.id})" class="text-rose-400 font-bold px-1">✕</button>
+            <button onclick="deleteItem('personal_desk_orders', ${inlineJsArg(o.id)})" class="text-rose-400 font-bold px-1">✕</button>
           </div>
         </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">কোনো প্রাইভেট অর্ডার নেই</p>';
     }
@@ -3781,20 +3833,183 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
     renderMemoRows('in'); renderMemoRows('ven'); renderVendorProductRows(); renderVendorPurchaseList(); renderDigitalVendorRows(); renderDigitalVendorPurchaseList(); switchPrivateVendor('offset'); renderMemoRows('pers'); renderDigitalRows(); renderSalaryEntryRows();
     window.reloadAppStateFromStorage = function() {
       inhouseOrders = getStore('press_inhouse_orders'); vendorPressOrders = getStore('press_vendor_orders');
-      digitalOrders = getStore('press_digital_orders'); digitalVendorPurchases = getStore('press_digital_vendor_purchases'); staffSalaries = getStore('press_staff_salaries');
+      digitalOrders = getStore('press_digital_orders');
+      vendorPurchases = getStore('press_vendor_purchases');
+      digitalVendorPurchases = getStore('press_digital_vendor_purchases');
+      staffSalaries = getStore('press_staff_salaries');
       detailedNastaList = getStore('press_detailed_nasta'); teaShopPrevDues = getStore('press_tea_prev_dues');
       machineJobs = getStore('press_jobs'); personalOrders = getStore('personal_desk_orders');
       calcInhousePreview(); renderInhouseOrders(); calcVendorPreview(); renderVendorOrders();
-      calcDigitalPreview(); renderDigitalOrders(); renderDigitalVendorPurchaseList(); renderDueLedger(); renderStaffSalary();
-      renderAllNasta(); renderJobs(); renderPersonalOrders(); runGlobalSearch();
+      calcDigitalPreview(); renderDigitalOrders(); renderVendorPurchaseList(); renderDigitalVendorPurchaseList();
+      renderDueLedger(); renderStaffSalary(); renderAllNasta(); renderJobs(); renderPersonalOrders(); runGlobalSearch();
     };
     window.reloadAppStateFromStorage();
   </script>
 
-  <!-- Firebase Auth + Cloud Sync -->
+
+<script>
+(function(){
+  const sameId = (a,b) => {
+    const x = String(a ?? '').trim(), y = String(b ?? '').trim();
+    if (x === y) return true;
+    return x !== '' && y !== '' && Number.isFinite(Number(x)) && Number.isFinite(Number(y)) && Number(x) === Number(y);
+  };
+  const keyLabel = {
+    press_inhouse_orders:'নিজস্ব প্রেস অর্ডার', press_vendor_orders:'ভেন্ডর প্রেস অর্ডার',
+    press_digital_orders:'ডিজিটাল অর্ডার', press_staff_salaries:'স্টাফ বেতন',
+    press_detailed_nasta:'দৈনিক নাস্তা', press_jobs:'মেশিন রুমের কাজ',
+    press_vendor_purchases:'প্রিন্টিং ভেন্ডর হিসাব',
+    press_digital_vendor_purchases:'ডিজিটাল ভেন্ডর হিসাব',
+    press_tea_prev_dues:'দোকানের পূর্বের বাকি', personal_desk_orders:'প্রাইভেট অর্ডার'
+  };
+  const memoryRows = key => {
+    try {
+      const map = {
+        press_inhouse_orders:inhouseOrders, press_vendor_orders:vendorPressOrders,
+        press_digital_orders:digitalOrders, press_staff_salaries:staffSalaries,
+        press_detailed_nasta:detailedNastaList, press_jobs:machineJobs,
+        press_vendor_purchases:vendorPurchases,
+        press_digital_vendor_purchases:digitalVendorPurchases,
+        press_tea_prev_dues:teaShopPrevDues, personal_desk_orders:personalOrders
+      };
+      return Array.isArray(map[key]) ? map[key] : [];
+    } catch(e){ return []; }
+  };
+  window.deleteItem = function(key,id){
+    if(!keyLabel[key]) return showToast('এই ধরনের তথ্য মুছে ফেলা যাবে না','error');
+    let rows = getStore(key);
+    let record = rows.find(r=>sameId(r.id,id));
+    if(!record){
+      rows = memoryRows(key);
+      record = rows.find(r=>sameId(r.id,id));
+    }
+    if(!record) return showToast('রেকর্ডটি পাওয়া যায়নি। তালিকাটি রিফ্রেশ করে আবার চেষ্টা করুন।','error');
+    const title = record.customer || record.staffName || record.shopName || record.vendor || record.title || record.name || keyLabel[key];
+    openCustomModal({
+      title: keyLabel[key]+' মুছে ফেলুন',
+      message: `<b>${esc(title)}</b><br>এই তথ্যটি স্থায়ীভাবে মুছে ফেলতে চান?`,
+      icon:'🗑️', confirmText:'হ্যাঁ, মুছে ফেলুন',
+      onConfirm:()=>{
+        let latest = getStore(key);
+        if(!latest.some(r=>sameId(r.id,id))) latest = memoryRows(key);
+        const remaining = latest.filter(r=>!sameId(r.id,id));
+        if(remaining.length===latest.length){
+          closeCustomModal();
+          return showToast('রেকর্ডটি পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।','error');
+        }
+        setStore(key,remaining);
+        closeCustomModal();
+        if(typeof window.reloadAppStateFromStorage==='function') window.reloadAppStateFromStorage();
+        showToast('তথ্যটি সফলভাবে মুছে ফেলা হয়েছে','info');
+      }
+    });
+  };
+
+  window.deleteSummaryRecord = function(category,id){
+    const keyMap = {
+      inhouse:'press_inhouse_orders', vendor:'press_vendor_orders', digital:'press_digital_orders',
+      salary:'press_staff_salaries', office_nasta:'press_detailed_nasta', staff_nasta:'press_detailed_nasta'
+    };
+    const key = keyMap[category];
+    if(!key) return showToast('রেকর্ডের ধরন শনাক্ত করা যায়নি','error');
+    if(category==='office_nasta' || category==='staff_nasta'){
+      const rows = getStore(key);
+      const row = rows.find(r=>sameId(r.id,id) && (category==='office_nasta' ? (r.category||'office')==='office' : r.category==='staff'));
+      if(!row) return showToast('নাস্তার রেকর্ড পাওয়া যায়নি','error');
+    }
+    window.deleteItem(key,id);
+  };
+
+  window.editInvoiceArchiveRecord = function(type,id){
+    const rec = collectInvoiceArchiveRecords().find(r=>r.workType===type && sameId(r.id,id));
+    if(!rec) return showToast('ইনভয়েসের রেকর্ড পাওয়া যায়নি','error');
+    if(rec.source==='নিজস্ব প্রেস') return editInhouseOrder(id);
+    if(rec.source==='ভেন্ডর প্রেস') return editVendorOrder(id);
+    if(rec.source==='ডিজিটাল') return editDigitalOrder(id);
+    showToast('এই ইনভয়েসের এডিট ফর্ম পাওয়া যায়নি','error');
+  };
+  window.deleteInvoiceArchiveRecord = function(type,id){
+    const rec = collectInvoiceArchiveRecords().find(r=>r.workType===type && sameId(r.id,id));
+    if(!rec) return showToast('ইনভয়েসের রেকর্ড পাওয়া যায়নি','error');
+    const key = rec.source==='নিজস্ব প্রেস' ? 'press_inhouse_orders' :
+      rec.source==='ভেন্ডর প্রেস' ? 'press_vendor_orders' : 'press_digital_orders';
+    window.deleteItem(key,id);
+  };
+
+  // One-time 4-digit Admin PIN setup, then PIN required for every new Admin entry.
+  const originalSwitchWorkspace = window.switchWorkspace;
+  let adminSessionUnlocked = false, adminPromptOpen = false;
+  function requireAdminPin(next){
+    if(adminSessionUnlocked){ next(); return; }
+    if(adminPromptOpen) return;
+    adminPromptOpen = true;
+    const stored = localStorage.getItem('rs_admin_section_pin') || '';
+    openCustomModal({
+      title: stored ? 'Admin Access' : 'Admin PIN সেটআপ',
+      message: stored ? 'Admin সেকশনে প্রবেশ করতে ৪ সংখ্যার PIN দিন।' : 'প্রথমবার ব্যবহারের জন্য একটি ৪ সংখ্যার Admin PIN সেট করুন।',
+      icon:'🔐', showInput:true, inputType:'password', inputLabel:'৪ সংখ্যার PIN',
+      confirmText: stored ? 'Unlock Admin' : 'PIN সেট করুন',
+      onConfirm:value=>{
+        const pin=String(value||'').trim();
+        if(!/^\d{4}$/.test(pin)){ adminPromptOpen=false; return showToast('সঠিক ৪ সংখ্যার PIN দিন','error'); }
+        if(stored && pin!==stored){ adminPromptOpen=false; return showToast('ভুল Admin PIN','error'); }
+        if(!stored) localStorage.setItem('rs_admin_section_pin',pin);
+        adminSessionUnlocked=true; adminPromptOpen=false; closeCustomModal(); next();
+      }
+    });
+    const originalClose = window.closeCustomModal;
+    window.closeCustomModal = function(){
+      adminPromptOpen=false;
+      return originalClose.apply(this,arguments);
+    };
+  }
+  if(typeof originalSwitchWorkspace==='function'){
+    window.switchWorkspace = function(group){
+      if(group==='private'){
+        requireAdminPin(()=>{
+          if(typeof window.handleWorkspaceToggle==='function') window.handleWorkspaceToggle();
+        });
+        return;
+      }
+      if(group==='admin'){
+        requireAdminPin(()=>originalSwitchWorkspace(group));
+        return;
+      }
+      adminSessionUnlocked=false;
+      return originalSwitchWorkspace(group);
+    };
+  }
+  window.resetAdminSessionAccess = function(){ adminSessionUnlocked=false; };
+  window.resetPrivateDeskSession = function(){
+    try {
+      if(typeof isPersonalUnlocked!=='undefined') isPersonalUnlocked=false;
+      document.body.classList.remove('private-workspace-open');
+      document.getElementById('personalWorkspace')?.classList.add('hidden');
+      document.getElementById('pressWorkspace')?.classList.remove('hidden');
+      const toggle=document.getElementById('workspaceToggleBtn');
+      if(toggle) toggle.innerText='🔒 প্রাইভেট';
+    } catch(e) {}
+  };
+  const privateRoot = document.getElementById('personalWorkspace');
+  if(privateRoot && typeof MutationObserver !== 'undefined'){
+    const privateObserver = new MutationObserver(()=>{
+      document.body.classList.toggle('private-workspace-open', !privateRoot.classList.contains('hidden'));
+    });
+    privateObserver.observe(privateRoot,{attributes:true,attributeFilter:['class']});
+  }
+  const originalPrivateToggle = window.handleWorkspaceToggle;
+  if(typeof originalPrivateToggle==='function'){
+    window.handleWorkspaceToggle = function(){
+      requireAdminPin(()=>originalPrivateToggle());
+    };
+  }
+})();
+</script>
+
+    <!-- Firebase Auth + Cloud Sync -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, enableIndexedDbPersistence, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -3806,7 +4021,7 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
     await setPersistence(auth, browserLocalPersistence);
     enableIndexedDbPersistence(db).catch(() => {});
 
-    const SYNC_KEYS = ['press_inhouse_orders', 'press_vendor_orders', 'press_vendor_purchases', 'press_digital_orders', 'press_staff_salaries', 'press_detailed_nasta', 'press_tea_prev_dues', 'press_jobs', 'personal_desk_orders', 'personal_desk_pin'];
+    const SYNC_KEYS = ['press_inhouse_orders', 'press_vendor_orders', 'press_vendor_purchases', 'press_digital_orders', 'press_digital_vendor_purchases', 'press_vendor_saved_names', 'press_staff_salaries', 'press_detailed_nasta', 'press_tea_prev_dues', 'press_jobs', 'personal_desk_orders', 'personal_desk_pin', 'rs_admin_section_pin'];
     const docRef = doc(db, "press_erp_data", "main_store");
     let isRemote = false, unsub = null;
 
@@ -3820,10 +4035,89 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
     window.addEventListener('offline', () => updateSyncBadge('offline'));
     if (!navigator.onLine) updateSyncBadge('offline');
 
+
+    const MAIN_AUTO_LOCK_MS = 2 * 60 * 1000;
+    const MAIN_AUTO_LOGOUT_MS = 15 * 60 * 1000;
+    let mainLastActivityAt = Date.now(), mainLockTimer = null, mainLogoutTimer = null, mainScreenLocked = false;
+    const idleOverlay = () => document.getElementById('rsIdleLockOverlay');
+    function clearMainSecurityTimers(){
+      if(mainLockTimer) clearTimeout(mainLockTimer);
+      if(mainLogoutTimer) clearTimeout(mainLogoutTimer);
+      mainLockTimer=null; mainLogoutTimer=null;
+    }
+    function showMainLock(){
+      if(!auth.currentUser || mainScreenLocked) return;
+      mainScreenLocked=true;
+      window.resetAdminSessionAccess?.();
+      window.resetPrivateDeskSession?.();
+      const overlay=idleOverlay();
+      if(overlay){ overlay.classList.remove('hidden'); overlay.classList.add('flex'); }
+      const field=document.getElementById('rsIdleUnlockPassword');
+      if(field){ field.value=''; setTimeout(()=>field.focus(),50); }
+    }
+    function scheduleMainSecurity(){
+      clearMainSecurityTimers();
+      if(!auth.currentUser) return;
+      const elapsed=Date.now()-mainLastActivityAt;
+      if(elapsed>=MAIN_AUTO_LOGOUT_MS){
+        signOut(auth).catch(console.error);
+        return;
+      }
+      if(elapsed>=MAIN_AUTO_LOCK_MS) showMainLock();
+      mainLockTimer=setTimeout(showMainLock,Math.max(0,MAIN_AUTO_LOCK_MS-elapsed));
+      mainLogoutTimer=setTimeout(()=>{ if(auth.currentUser) signOut(auth).catch(console.error); },Math.max(0,MAIN_AUTO_LOGOUT_MS-elapsed));
+    }
+    function noteMainActivity(){
+      if(!auth.currentUser || mainScreenLocked) return;
+      mainLastActivityAt=Date.now();
+      scheduleMainSecurity();
+    }
+    ['pointerdown','keydown','touchstart','wheel','scroll','input'].forEach(evt=>{
+      document.addEventListener(evt,noteMainActivity,{passive:true});
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible' && auth.currentUser) scheduleMainSecurity();
+    });
+    window.lockMainAppManually=()=>{
+      if(!auth.currentUser) return;
+      mainLastActivityAt=Date.now();
+      showMainLock();
+      scheduleMainSecurity();
+    };
+    window.unlockMainApp=async(event)=>{
+      event?.preventDefault?.();
+      const user=auth.currentUser, field=document.getElementById('rsIdleUnlockPassword');
+      const error=document.getElementById('rsIdleUnlockError'), button=document.getElementById('rsIdleUnlockButton');
+      const password=field?.value||'';
+      if(!user?.email || !password){
+        if(error){error.textContent='Login Password লিখুন।';error.classList.remove('hidden');}
+        return;
+      }
+      if(button){button.disabled=true;button.textContent='যাচাই হচ্ছে...';}
+      if(error) error.classList.add('hidden');
+      try{
+        const credential=EmailAuthProvider.credential(user.email,password);
+        await reauthenticateWithCredential(user,credential);
+        mainScreenLocked=false; mainLastActivityAt=Date.now();
+        const overlay=idleOverlay();
+        if(overlay){overlay.classList.add('hidden');overlay.classList.remove('flex');}
+        if(field) field.value='';
+        scheduleMainSecurity();
+      }catch(err){
+        if(error){error.textContent='Password সঠিক নয়। আবার চেষ্টা করুন।';error.classList.remove('hidden');}
+        if(field){field.value='';field.focus();}
+      }finally{
+        if(button){button.disabled=false;button.textContent='Unlock';}
+      }
+    };
+
     onAuthStateChanged(auth, (user) => {
       document.getElementById('authLoadingNote')?.classList.add('hidden');
       const gate = document.getElementById('authGateOverlay'), mainApp = document.getElementById('appMainContainer');
       if (user && user.email) {
+        mainLastActivityAt=Date.now(); mainScreenLocked=false;
+        const lockOverlay=idleOverlay(); if(lockOverlay){lockOverlay.classList.add('hidden');lockOverlay.classList.remove('flex');}
+        scheduleMainSecurity();
         gate.classList.add('hidden'); mainApp.classList.remove('hidden'); if (typeof switchWorkspace === 'function') switchWorkspace('customer');
         if (unsub) unsub();
         unsub = onSnapshot(docRef, { includeMetadataChanges: true }, (snap) => {
@@ -3836,7 +4130,14 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
           if (changed) window.reloadAppStateFromStorage();
           isRemote = false;
         });
-      } else { mainApp.classList.add('hidden'); gate.classList.remove('hidden'); if (unsub) { unsub(); unsub = null; } }
+      } else {
+        clearMainSecurityTimers(); mainScreenLocked=false;
+        window.resetAdminSessionAccess?.();
+        window.resetPrivateDeskSession?.();
+        const lockOverlay=idleOverlay(); if(lockOverlay){lockOverlay.classList.add('hidden');lockOverlay.classList.remove('flex');}
+        mainApp.classList.add('hidden'); gate.classList.remove('hidden');
+        if (unsub) { unsub(); unsub = null; }
+      }
     });
 
     window.handleFirebaseLogin = async (e) => {
@@ -3953,5 +4254,20 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
     })();
 
   </script>
+
+  <div id="rsIdleLockOverlay" class="hidden fixed inset-0 z-[100] items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <form id="rsIdleUnlockForm" class="w-full max-w-sm rounded-2xl border border-cyan-400/40 bg-slate-900 p-6 shadow-2xl" onsubmit="window.unlockMainApp(event)">
+      <div class="text-center mb-5">
+        <div class="text-4xl mb-3">🔒</div>
+        <h2 class="text-xl font-bold text-white">RS VISUALS Locked</h2>
+        <p class="text-sm text-slate-300 mt-2">নিষ্ক্রিয়তার কারণে সফটওয়্যার লক হয়েছে। চালু করতে Login Password দিন।</p>
+      </div>
+      <label for="rsIdleUnlockPassword" class="block text-sm font-semibold text-slate-200 mb-2">Login Password</label>
+      <input id="rsIdleUnlockPassword" type="password" autocomplete="current-password" class="w-full rounded-xl border border-slate-600 bg-slate-800 text-white px-4 py-3 mb-3" placeholder="আপনার Login Password">
+      <p id="rsIdleUnlockError" class="hidden text-sm text-rose-300 mb-3"></p>
+      <button id="rsIdleUnlockButton" type="submit" class="w-full rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3">Unlock</button>
+    </form>
+  </div>
+
 </body>
 </html>
