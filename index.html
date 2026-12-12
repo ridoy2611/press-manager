@@ -1185,7 +1185,12 @@ body:not(.dark-mode) #pressWorkspace #invoiceArchiveList .rs-invoice-record{back
 body:not(.private-workspace-open) #workspaceToggleBtn{display:none!important}
 body.private-workspace-open #workspaceToggleBtn{display:inline-flex!important}
 </style>
-
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#08243a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body class="pb-24 md:pb-12 selection:bg-amber-500 selection:text-black">
 
@@ -4268,6 +4273,16 @@ body.private-workspace-open #workspaceToggleBtn{display:inline-flex!important}
       <button id="rsIdleUnlockButton" type="submit" class="w-full rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3">Unlock</button>
     </form>
   </div>
-
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", {
+      scope: "./"
+    }).catch(error => {
+      console.error("Service Worker Error:", error);
+    });
+  });
+}
+</script>
 </body>
 </html>
